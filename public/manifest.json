@@ -1,0 +1,17 @@
+{
+  "short_name": "جامع الفوائد",
+  "name": "جامع الفوائد - لتقييد وتحقيق الفوائد العلمية",
+  "icons": [
+    {
+      "src": "/app_logo.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#ffffff",
+  "theme_color": "#FDFBF7",
+  "display": "standalone",
+  "orientation": "portrait"
+}

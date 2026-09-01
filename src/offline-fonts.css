@@ -1,0 +1,42 @@
+/* Local Offline Fonts for جامع الفوائد - Cairo & Amiri */
+
+/* Cairo Regular */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/cairo-regular.ttf') format('truetype'),
+       url('/fonts/cairo-regular-arabic.woff2') format('woff2');
+}
+
+/* Cairo Bold */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/cairo-bold.ttf') format('truetype'),
+       url('/fonts/cairo-bold-arabic.woff2') format('woff2');
+}
+
+/* Amiri Regular */
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/amiri-regular.ttf') format('truetype'),
+       url('/fonts/amiri-regular.woff2') format('woff2');
+}
+
+/* Amiri Bold */
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/amiri-bold.ttf') format('truetype'),
+       url('/fonts/amiri-bold.woff2') format('woff2');
+}
+
