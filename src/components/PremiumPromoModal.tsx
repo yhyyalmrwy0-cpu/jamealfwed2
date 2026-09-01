@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { ShieldCheck, Mail, Sparkles, BookOpen, Cloud, Share2, Check, X, Key, Camera, Tag, MessageCircle } from 'lucide-react';
 import { RequestCodeModal } from './RequestCodeModal';
@@ -65,25 +64,14 @@ export const PremiumPromoModal: React.FC<PremiumPromoModalProps> = ({
   const mailtoUrl = `mailto:abuosid773@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 
   return (
-    <>
-      <AnimatePresence>
-        {isOpen && typeof document !== 'undefined' && createPortal(
-          <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 font-sans text-right">
-            {/* Backdrop with blur */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={onClose}
-              className="fixed inset-0 bg-black/65 backdrop-blur-md cursor-pointer"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 0 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 0 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="bg-white rounded-3xl max-w-xl md:max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden text-right font-sans border-2 border-brand-gold/45 shadow-2xl relative z-10"
-            >
+    <AnimatePresence>
+      <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          className="bg-white rounded-3xl max-w-xl md:max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden text-right font-sans border-2 border-brand-gold/45 shadow-2xl relative"
+        >
           {/* Header Accent Decorator */}
           <div className="bg-gradient-to-l from-brand-emerald-dark via-brand-emerald to-brand-emerald-dark p-6 text-white relative shrink-0">
             <button
@@ -239,17 +227,14 @@ export const PremiumPromoModal: React.FC<PremiumPromoModalProps> = ({
             </button>
           </div>
         </motion.div>
-      </div>,
-      document.body
-    )}
-  </AnimatePresence>
+      </div>
 
-  {/* Request Activation Code Popup */}
-  <RequestCodeModal
-    isOpen={showRequestCodeModal}
-    onClose={() => setShowRequestCodeModal(false)}
-    showToast={showToast}
-  />
-</>
+      {/* Request Activation Code Popup */}
+      <RequestCodeModal
+        isOpen={showRequestCodeModal}
+        onClose={() => setShowRequestCodeModal(false)}
+        showToast={showToast}
+      />
+    </AnimatePresence>
   );
 };

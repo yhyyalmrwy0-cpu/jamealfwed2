@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Download, Share2, Sparkles, Check, Lock, Palette, Send } from 'lucide-react';
 import { Benefit, AppSettings } from '../types';
@@ -8,7 +7,7 @@ import { formatToHijriAndGregorian, stripHtml, isHtmlContent } from '../utils';
 interface ShareCardModalProps {
   isOpen: boolean;
   onClose: () => void;
-  benefit: Benefit | null;
+  benefit: Benefit;
   settings: AppSettings;
   isActivated: boolean;
   onShowPremiumPromo: () => void;
@@ -347,12 +346,13 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
     };
   }, [showToast]);
 
+  if (!isOpen) return null;
+
   const activeTheme = CARD_THEMES.find(t => t.id === selectedTheme) || CARD_THEMES[0];
   const activeFont = CARD_FONTS.find(f => f.id === selectedFont) || CARD_FONTS[0];
   const authorName = settings.programmerName || 'طالب العلم';
 
   const generateCardBlobAndDownload = async (action: 'download' | 'share') => {
-    if (!benefit) return;
     // Check Activation Paywall
     if (!isActivated) {
       onShowPremiumPromo();
@@ -700,23 +700,13 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
 
   return (
     <AnimatePresence>
-      {isOpen && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 font-sans text-right">
-          {/* Backdrop with blur */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/85 backdrop-blur-md cursor-pointer"
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 0 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-5xl w-full flex flex-col md:flex-row overflow-hidden text-right font-sans shadow-2xl h-[92vh] md:h-[85vh] max-h-[95vh] relative z-10"
-          >
+      <div className="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.95 }}
+          className="bg-zinc-900 border border-zinc-800 rounded-3xl max-w-5xl w-full flex flex-col md:flex-row overflow-hidden text-right font-sans shadow-2xl h-[92vh] md:h-[85vh] max-h-[95vh]"
+        >
           {/* Left panel: Live Beautiful Card Teaser Preview */}
           <div 
             className="flex-1 bg-zinc-950 p-4 sm:p-6 flex flex-col justify-center items-center border-b md:border-b-0 md:border-l border-zinc-800 overflow-y-auto h-[45%] md:h-full shrink-0 md:shrink"
@@ -983,12 +973,10 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
             </div>
           </div>
         </motion.div>
-      </div>,
-      document.body
-    )}
+      </div>
 
-    {/* Invisible Canvas used solely for high-res rendering */}
-    <canvas ref={canvasRef} className="hidden" />
-  </AnimatePresence>
+      {/* Invisible Canvas used solely for high-res rendering */}
+      <canvas ref={canvasRef} className="hidden" />
+    </AnimatePresence>
   );
 };

@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { BookOpen, HelpCircle, FolderSync, PlusCircle, Plus, Search, Heart, SlidersHorizontal, Grid, Star, Sparkles, Layers, Eye, ArrowUp, X, Printer, Download, Smartphone, Folder, FolderPlus, Trash2, FolderMinus, Wifi, Bluetooth, Radio, Activity, Loader2, CheckCircle, XCircle, ChevronDown, Menu } from 'lucide-react';
 
@@ -42,7 +41,6 @@ import { ShareCardModal } from './components/ShareCardModal';
 import { PremiumPromoModal } from './components/PremiumPromoModal';
 import { WelcomeModal } from './components/WelcomeModal';
 import { BenefitDetailModal } from './components/BenefitDetailModal';
-import { ElasticContainer } from './components/ElasticContainer';
 import { getApiUrl } from './utils/api';
 import { getArabicSearchRegex, formatToHijriAndGregorian, normalizeArabicText, createBackupDataString, restoreControlPanelData, saveBackupHistorySafely, exportBackupFile } from './utils';
 import { initGlobalClipboardTracker } from './utils/clipboardManager';
@@ -1689,9 +1687,9 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.3 }}
+              className="space-y-6"
             >
-              <ElasticContainer className="space-y-6">
-                {/* Header section */}
+              {/* Header section */}
               <Header
                 totalBenefits={benefits.length}
                 benefits={benefits}
@@ -1782,15 +1780,15 @@ export default function App() {
 
               {/* Dynamic Category Folders Grid in a Pop-up Modal */}
               <AnimatePresence>
-                {showCategoriesPopup && typeof document !== 'undefined' && createPortal(
-                  <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-                    {/* Full-screen Backdrop Blur */}
+                {showCategoriesPopup && (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    {/* Backdrop Overlay */}
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       onClick={() => setShowCategoriesPopup(false)}
-                      className="fixed inset-0 bg-black/65 backdrop-blur-md cursor-pointer"
+                      className="absolute inset-0 bg-zinc-950/60 backdrop-blur-xs cursor-pointer"
                     />
                     
                     {/* Popup Dialog Content Card */}
@@ -1850,7 +1848,7 @@ export default function App() {
                       </div>
 
                       {/* Scrollable category grid content area */}
-                      <ElasticContainer className="p-6 overflow-y-auto space-y-5 text-right font-sans custom-scroll flex-1">
+                      <div className="p-6 overflow-y-auto space-y-5 text-right font-sans custom-scroll flex-1">
                         <div className="flex items-center justify-between border-b border-zinc-150 pb-3">
                           <span className="text-xs font-bold text-zinc-500">
                             {categorySearchQuery.trim() 
@@ -2069,10 +2067,9 @@ export default function App() {
                             </div>
                           </motion.div>
                         </div>
-                      </ElasticContainer>
+                      </div>
                     </motion.div>
-                  </div>,
-                  document.body
+                  </div>
                 )}
               </AnimatePresence>
 
@@ -2282,9 +2279,8 @@ export default function App() {
                   </>
                 )}
               </div>
-            </ElasticContainer>
-          </motion.div>
-        )}
+            </motion.div>
+          )}
 
           {activeTab === 'add' && (
             <motion.div
@@ -2294,24 +2290,22 @@ export default function App() {
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.3 }}
             >
-              <ElasticContainer className="space-y-6">
-                <BenefitForm
-                  onSave={handleSaveBenefit}
-                  initialBenefit={editingBenefit}
-                  prefilledData={prefilledBenefit}
-                  categoriesList={categories}
-                  onAddCustomCategory={handleAddCustomCategory}
-                  autoOpenOcrTimestamp={autoOpenOcrTimestamp}
-                  onCancel={() => {
-                    setEditingBenefit(null);
-                    setPrefilledBenefit(null);
-                    setConvertingQueryId(null);
-                    setAutoOpenOcrTimestamp(null);
-                    setActiveTab('home');
-                  }}
-                  showToast={showToast}
-                />
-              </ElasticContainer>
+              <BenefitForm
+                onSave={handleSaveBenefit}
+                initialBenefit={editingBenefit}
+                prefilledData={prefilledBenefit}
+                categoriesList={categories}
+                onAddCustomCategory={handleAddCustomCategory}
+                autoOpenOcrTimestamp={autoOpenOcrTimestamp}
+                onCancel={() => {
+                  setEditingBenefit(null);
+                  setPrefilledBenefit(null);
+                  setConvertingQueryId(null);
+                  setAutoOpenOcrTimestamp(null);
+                  setActiveTab('home');
+                }}
+                showToast={showToast}
+              />
             </motion.div>
           )}
 
@@ -2323,16 +2317,14 @@ export default function App() {
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.3 }}
             >
-              <ElasticContainer className="space-y-6">
-                <QueryManager
-                  queries={queries}
-                  onAddQuery={handleAddQuery}
-                  onUpdateQuery={handleUpdateQuery}
-                  onDeleteQuery={handleDeleteQuery}
-                  onConvertToBenefit={handleConvertToBenefit}
-                  showToast={showToast}
-                />
-              </ElasticContainer>
+              <QueryManager
+                queries={queries}
+                onAddQuery={handleAddQuery}
+                onUpdateQuery={handleUpdateQuery}
+                onDeleteQuery={handleDeleteQuery}
+                onConvertToBenefit={handleConvertToBenefit}
+                showToast={showToast}
+              />
             </motion.div>
           )}
 
@@ -2344,33 +2336,31 @@ export default function App() {
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.3 }}
             >
-              <ElasticContainer className="space-y-6">
-                <SettingsPanel
-                  settings={settings}
-                  benefits={benefits}
-                  queries={queries}
-                  onUpdateSettings={handleUpdateSettings}
-                  onImportData={handleImportData}
-                  onRestoreBackup={handleRestoreBackup}
-                  triggerAutoBackup={triggerAutoBackup}
-                  triggerTestNotification={triggerTestNotification}
-                  showToast={showToast}
-                  onShowPremiumPromo={() => setShowPremiumPromo(true)}
-                  isControlPanelVisible={isControlPanelVisible}
-                  onUnlockControlPanel={handleToggleControlPanel}
-                  onShowWelcome={() => setShowWelcome(true)}
-                  activeView="settings"
-                  onInstallApp={handleInstallClick}
-                  categoriesList={categories}
-                  onAddCustomCategory={handleAddCustomCategory}
-                  onDeleteCustomCategory={handleDeleteCustomCategory}
-                  isP2PReceiveActive={isP2PReceiveActive}
-                  onToggleP2PReceive={setIsP2PReceiveActive}
-                  myPeerId={myPeerId}
-                  p2pMode={p2pMode}
-                  onToggleP2PMode={handleP2PModeChange}
-                />
-              </ElasticContainer>
+              <SettingsPanel
+                settings={settings}
+                benefits={benefits}
+                queries={queries}
+                onUpdateSettings={handleUpdateSettings}
+                onImportData={handleImportData}
+                onRestoreBackup={handleRestoreBackup}
+                triggerAutoBackup={triggerAutoBackup}
+                triggerTestNotification={triggerTestNotification}
+                showToast={showToast}
+                onShowPremiumPromo={() => setShowPremiumPromo(true)}
+                isControlPanelVisible={isControlPanelVisible}
+                onUnlockControlPanel={handleToggleControlPanel}
+                onShowWelcome={() => setShowWelcome(true)}
+                activeView="settings"
+                onInstallApp={handleInstallClick}
+                categoriesList={categories}
+                onAddCustomCategory={handleAddCustomCategory}
+                onDeleteCustomCategory={handleDeleteCustomCategory}
+                isP2PReceiveActive={isP2PReceiveActive}
+                onToggleP2PReceive={setIsP2PReceiveActive}
+                myPeerId={myPeerId}
+                p2pMode={p2pMode}
+                onToggleP2PMode={handleP2PModeChange}
+              />
             </motion.div>
           )}
 
@@ -2382,30 +2372,28 @@ export default function App() {
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.3 }}
             >
-              <ElasticContainer className="space-y-6">
-                <SettingsPanel
-                  settings={settings}
-                  benefits={benefits}
-                  queries={queries}
-                  onUpdateSettings={handleUpdateSettings}
-                  onImportData={handleImportData}
-                  onRestoreBackup={handleRestoreBackup}
-                  triggerAutoBackup={triggerAutoBackup}
-                  triggerTestNotification={triggerTestNotification}
-                  showToast={showToast}
-                  onShowPremiumPromo={() => setShowPremiumPromo(true)}
-                  isControlPanelVisible={isControlPanelVisible}
-                  onUnlockControlPanel={handleToggleControlPanel}
-                  onShowWelcome={() => setShowWelcome(true)}
-                  activeView="print"
-                  onInstallApp={handleInstallClick}
-                  isP2PReceiveActive={isP2PReceiveActive}
-                  onToggleP2PReceive={setIsP2PReceiveActive}
-                  myPeerId={myPeerId}
-                  p2pMode={p2pMode}
-                  onToggleP2PMode={handleP2PModeChange}
-                />
-              </ElasticContainer>
+              <SettingsPanel
+                settings={settings}
+                benefits={benefits}
+                queries={queries}
+                onUpdateSettings={handleUpdateSettings}
+                onImportData={handleImportData}
+                onRestoreBackup={handleRestoreBackup}
+                triggerAutoBackup={triggerAutoBackup}
+                triggerTestNotification={triggerTestNotification}
+                showToast={showToast}
+                onShowPremiumPromo={() => setShowPremiumPromo(true)}
+                isControlPanelVisible={isControlPanelVisible}
+                onUnlockControlPanel={handleToggleControlPanel}
+                onShowWelcome={() => setShowWelcome(true)}
+                activeView="print"
+                onInstallApp={handleInstallClick}
+                isP2PReceiveActive={isP2PReceiveActive}
+                onToggleP2PReceive={setIsP2PReceiveActive}
+                myPeerId={myPeerId}
+                p2pMode={p2pMode}
+                onToggleP2PMode={handleP2PModeChange}
+              />
             </motion.div>
           )}
         </AnimatePresence>
@@ -2551,25 +2539,16 @@ export default function App() {
 
       {/* Custom Category Deletion Confirmation Modal */}
       <AnimatePresence>
-        {categoryToDelete && typeof document !== 'undefined' && createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            {/* Backdrop Blur */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setCategoryToDelete(null)}
-              className="fixed inset-0 bg-black/65 backdrop-blur-md cursor-pointer"
-            />
+        {categoryToDelete && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <motion.div
               initial={{ scale: 0.9, opacity: 0, y: 15 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 15 }}
-              className="bg-white rounded-3xl max-w-sm w-full p-6 text-right font-sans border border-zinc-150 shadow-2xl relative z-10"
+              className="bg-white rounded-3xl max-w-sm w-full p-6 text-right font-sans border border-zinc-150 shadow-xl relative"
             >
               {/* Close button */}
               <button
-                type="button"
                 onClick={() => setCategoryToDelete(null)}
                 className="absolute left-4 top-4 p-1.5 text-zinc-400 hover:text-zinc-650 hover:bg-zinc-100 rounded-lg transition-all cursor-pointer"
               >
@@ -2593,14 +2572,12 @@ export default function App() {
 
                 <div className="flex gap-2 justify-end pt-2">
                   <button
-                    type="button"
                     onClick={() => setCategoryToDelete(null)}
                     className="px-4 py-2.5 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 rounded-xl transition-all cursor-pointer"
                   >
                     تراجع وإلغاء
                   </button>
                   <button
-                    type="button"
                     onClick={() => handleDeleteCustomCategory(categoryToDelete)}
                     className="px-5 py-2.5 text-xs font-bold bg-red-600 hover:bg-red-700 text-white rounded-xl transition-all shadow-md cursor-pointer"
                   >
@@ -2609,35 +2586,22 @@ export default function App() {
                 </div>
               </div>
             </motion.div>
-          </div>,
-          document.body
+          </div>
         )}
       </AnimatePresence>
 
       {/* Custom Category Creator Modal */}
       <AnimatePresence>
-        {showAddCategoryModal && typeof document !== 'undefined' && createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            {/* Backdrop Blur */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => {
-                setShowAddCategoryModal(false);
-                setNewCatName('');
-              }}
-              className="fixed inset-0 bg-black/65 backdrop-blur-md cursor-pointer"
-            />
+        {showAddCategoryModal && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <motion.div
               initial={{ scale: 0.9, opacity: 0, y: 15 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 15 }}
-              className="bg-white rounded-3xl max-w-sm w-full p-6 text-right font-sans border border-brand-cream/60 shadow-2xl relative z-10"
+              className="bg-white rounded-3xl max-w-sm w-full p-6 text-right font-sans border border-brand-cream/60 custom-shadow-gold relative"
             >
               {/* Close button */}
               <button
-                type="button"
                 onClick={() => {
                   setShowAddCategoryModal(false);
                   setNewCatName('');
@@ -2679,17 +2643,15 @@ export default function App() {
 
                 <div className="flex gap-2 justify-end pt-2">
                   <button
-                    type="button"
                     onClick={() => {
                       setShowAddCategoryModal(false);
                       setNewCatName('');
                     }}
-                    className="px-4 py-2.5 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 rounded-xl transition-all cursor-pointer"
+                    className="px-4 py-2.5 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 rounded-xl transition-all"
                   >
                     إلغاء التراجع
                   </button>
                   <button
-                    type="button"
                     onClick={() => {
                       const success = handleAddCustomCategory(newCatName);
                       if (success) {
@@ -2704,8 +2666,7 @@ export default function App() {
                 </div>
               </div>
             </motion.div>
-          </div>,
-          document.body
+          </div>
         )}
       </AnimatePresence>
 
@@ -2772,36 +2733,19 @@ export default function App() {
 
       {/* P2P Sender Sharing Modal */}
       <AnimatePresence>
-        {sharingP2PBenefit && typeof document !== 'undefined' && createPortal(
-          <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 font-sans text-right">
-            {/* Backdrop Blur */}
+        {sharingP2PBenefit && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => {
-                if (activeTransferId) {
-                  deleteTransferRecord(activeTransferId);
-                  setActiveTransferId(null);
-                }
-                setSharingP2PBenefit(null);
-                setP2PTransferStatus('idle');
-              }}
-              className="fixed inset-0 bg-black/65 backdrop-blur-md cursor-pointer"
-            />
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 0 }}
+              initial={{ scale: 0.9, opacity: 0, y: 15 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 0 }}
-              transition={{ type: "spring", duration: 0.35, bounce: 0.1 }}
-              className="bg-[#FDFBF7] rounded-3xl max-w-md w-full p-6 text-right font-sans border border-brand-cream/60 shadow-2xl relative overflow-hidden z-10"
+              exit={{ scale: 0.9, opacity: 0, y: 15 }}
+              className="bg-[#FDFBF7] rounded-3xl max-w-md w-full p-6 text-right font-sans border border-brand-cream/60 custom-shadow-gold relative overflow-hidden"
             >
               {/* Header decorative background */}
               <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-brand-emerald-dark to-brand-emerald" />
 
               {/* Close Button */}
               <button
-                type="button"
                 onClick={() => {
                   if (activeTransferId) {
                     deleteTransferRecord(activeTransferId);
@@ -2932,28 +2876,19 @@ export default function App() {
                 )}
               </div>
             </motion.div>
-          </div>,
-          document.body
+          </div>
         )}
       </AnimatePresence>
 
       {/* P2P Incoming Receive Modal */}
       <AnimatePresence>
-        {incomingP2PTransfer && typeof document !== 'undefined' && createPortal(
-          <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 font-sans text-right">
-            {/* Backdrop Blur */}
+        {incomingP2PTransfer && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/65 backdrop-blur-md cursor-pointer"
-            />
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 0 }}
+              initial={{ scale: 0.9, opacity: 0, y: 15 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 0 }}
-              transition={{ type: "spring", duration: 0.35, bounce: 0.1 }}
-              className="bg-white rounded-3xl max-w-sm w-full p-6 text-right font-sans border border-brand-emerald/30 shadow-2xl relative overflow-hidden z-10"
+              exit={{ scale: 0.9, opacity: 0, y: 15 }}
+              className="bg-white rounded-3xl max-w-sm w-full p-6 text-right font-sans border border-brand-emerald/30 shadow-2xl relative overflow-hidden"
             >
               {/* Header decorative background */}
               <div className="absolute top-0 left-0 right-0 h-1.5 bg-brand-emerald" />
@@ -2979,14 +2914,12 @@ export default function App() {
 
               <div className="flex gap-2 justify-end">
                 <button
-                  type="button"
                   onClick={handleDeclineIncomingP2P}
                   className="px-4 py-2.5 text-xs font-bold text-red-650 hover:bg-red-550 hover:text-white rounded-xl transition-all cursor-pointer"
                 >
                   رفض وتخطي
                 </button>
                 <button
-                  type="button"
                   onClick={handleAcceptIncomingP2P}
                   className="px-5 py-2.5 text-xs font-black bg-brand-emerald hover:bg-brand-emerald-light text-white rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-1"
                 >
@@ -2995,24 +2928,22 @@ export default function App() {
                 </button>
               </div>
             </motion.div>
-          </div>,
-          document.body
+          </div>
         )}
       </AnimatePresence>
 
       {/* Screen Shading / Dimming Overlay for focused benefit */}
       <AnimatePresence>
-        {focusedBenefitId && typeof document !== 'undefined' && createPortal(
+        {focusedBenefitId && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
             onClick={() => setFocusedBenefitId(null)}
-            className="fixed inset-0 bg-black/65 backdrop-blur-md z-[90] cursor-pointer flex items-center justify-center"
+            className="fixed inset-0 bg-black/65 backdrop-blur-[2px] z-40 cursor-pointer flex items-center justify-center"
             title="انقر في أي مكان لإلغاء التظليل"
-          />,
-          document.body
+          />
         )}
       </AnimatePresence>
 

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Mail, MessageCircle, Copy, Check, X, Key, Tag, Sparkles } from 'lucide-react';
 
@@ -84,23 +83,13 @@ export const RequestCodeModal: React.FC<RequestCodeModalProps> = ({
 
   return (
     <AnimatePresence>
-      {isOpen && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 font-sans text-right">
-          {/* Backdrop with blur */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/65 backdrop-blur-md cursor-pointer"
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 0 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="bg-white rounded-3xl max-w-lg w-full flex flex-col overflow-hidden text-right font-sans border-2 border-brand-gold/45 shadow-2xl relative z-10"
-          >
+      <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          className="bg-white rounded-3xl max-w-lg w-full flex flex-col overflow-hidden text-right font-sans border-2 border-brand-gold/45 shadow-2xl relative"
+        >
           {/* Header Accent */}
           <div className="bg-gradient-to-l from-brand-emerald-dark via-brand-emerald to-brand-emerald-dark p-5 text-white relative shrink-0">
             <button
@@ -224,9 +213,7 @@ export const RequestCodeModal: React.FC<RequestCodeModalProps> = ({
             </button>
           </div>
         </motion.div>
-      </div>,
-      document.body
-    )}
-  </AnimatePresence>
+      </div>
+    </AnimatePresence>
   );
 };

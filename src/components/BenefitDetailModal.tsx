@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Heart, Eye, Share2, Copy, Check, BookOpen, Calendar, ArrowDownRight, Sparkles } from 'lucide-react';
 import { Benefit } from '../types';
 import { formatToHijriAndGregorian, stripHtml, isHtmlContent, copyRichText } from '../utils';
-import { ElasticContainer } from './ElasticContainer';
 
 interface BenefitDetailModalProps {
   benefit: Benefit | null;
@@ -33,8 +31,9 @@ export const BenefitDetailModal: React.FC<BenefitDetailModalProps> = ({
     }
   }, [benefit?.id, onView]);
 
+  if (!benefit) return null;
+
   const handleCopy = async () => {
-    if (!benefit) return;
     let programmerName = 'طالب العلم';
     try {
       const saved = localStorage.getItem('abuosid_settings');
@@ -58,25 +57,24 @@ export const BenefitDetailModal: React.FC<BenefitDetailModalProps> = ({
 
   return (
     <AnimatePresence>
-      {benefit && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 font-sans text-right">
-          {/* Fullscreen Backdrop with blur */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/65 backdrop-blur-md cursor-pointer"
-          />
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs font-sans text-right">
+        {/* Backdrop click to close */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          className="absolute inset-0"
+        />
 
-          {/* Modal Window */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 0 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-brand-emerald/20 overflow-hidden flex flex-col max-h-[90vh] z-10"
-          >
+        {/* Modal Window */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.9, y: 20 }}
+          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+          className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-brand-emerald/20 overflow-hidden flex flex-col max-h-[90vh] z-10"
+        >
           {/* Top Header */}
           <div className="p-4 sm:p-5 bg-gradient-to-r from-brand-emerald/10 via-brand-cream/30 to-brand-gold/10 border-b border-brand-emerald/15 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -104,7 +102,7 @@ export const BenefitDetailModal: React.FC<BenefitDetailModalProps> = ({
           </div>
 
           {/* Modal Body Content */}
-          <ElasticContainer className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1">
+          <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1">
             {/* Title */}
             <h2 className="text-lg sm:text-xl font-bold text-zinc-800 font-sans leading-snug border-r-4 border-brand-gold pr-3">
               {benefit.title}
@@ -155,7 +153,7 @@ export const BenefitDetailModal: React.FC<BenefitDetailModalProps> = ({
                 {benefit.content}
               </div>
             )}
-          </ElasticContainer>
+          </div>
 
           {/* Modal Footer Controls */}
           <div className="p-4 bg-zinc-50 border-t border-zinc-200/80 flex flex-wrap items-center justify-between gap-3">
@@ -209,9 +207,7 @@ export const BenefitDetailModal: React.FC<BenefitDetailModalProps> = ({
             </button>
           </div>
         </motion.div>
-      </div>,
-      document.body
-    )}
-  </AnimatePresence>
+      </div>
+    </AnimatePresence>
   );
 };

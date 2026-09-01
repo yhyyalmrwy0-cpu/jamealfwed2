@@ -1,5 +1,4 @@
 import React, { useState, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Download, Upload, Cloud, RefreshCw, Bell, User, Mail, ShieldCheck, ExternalLink, HelpCircle, Check, AlertTriangle, Play, Smartphone, Copy, Key, Lock, Unlock, Trash2, FolderPlus, FolderSync, X, Wifi, Bluetooth, Radio, Activity, CheckCircle, XCircle, ChevronDown, Eye, Tag, MessageCircle, FileText } from 'lucide-react';
 import { AppSettings, Benefit, ScientificQuery, CATEGORIES } from '../types';
@@ -13,7 +12,6 @@ import {
 } from '../utils/googleDrive';
 import { AppLogo } from './AppLogo';
 import { RequestCodeModal } from './RequestCodeModal';
-import { ElasticContainer } from './ElasticContainer';
 import { getApiUrl } from '../utils/api';
 
 const ENCRYPT_MAP: Record<string, string> = {
@@ -989,7 +987,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   };
 
   return (
-    <ElasticContainer className="space-y-6 text-right font-sans">
+    <div className="space-y-6 text-right font-sans">
       
       {/* 👑 Premium Activation Section (Distinctive styling, at the very top of settings) */}
       {activeView !== 'print' && (
@@ -2942,58 +2940,32 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
       />
 
       {/* Custom Confirmation Modal */}
-      {typeof document !== 'undefined' && createPortal(
-        <AnimatePresence>
-          {confirmModal && (
-            <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 font-sans text-right" style={{ direction: 'rtl' }} id="custom-confirm-modal">
-              {/* Backdrop with blur */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onPointerDown={(e) => e.stopPropagation()}
+      {confirmModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center z-50 p-4 font-sans" id="custom-confirm-modal">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 text-right border border-zinc-200 shadow-2xl space-y-4 relative">
+            <h4 className="text-sm font-black text-zinc-900 border-b border-zinc-150 pb-2 flex items-center gap-2">
+              <span>{confirmModal.title}</span>
+            </h4>
+            <p className="text-xs text-zinc-600 leading-relaxed font-bold">{confirmModal.message}</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
                 onClick={() => setConfirmModal(null)}
-                className="fixed inset-0 bg-black/65 backdrop-blur-md cursor-pointer"
-              />
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0, y: 0 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
-                exit={{ scale: 0.9, opacity: 0, y: 0 }}
-                transition={{ type: "spring", duration: 0.35, bounce: 0.1 }}
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => e.stopPropagation()}
-                className="bg-white rounded-3xl max-w-md w-full p-6 text-right border border-zinc-200 shadow-2xl space-y-4 relative z-10"
+                className="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-bold rounded-lg cursor-pointer transition-colors"
               >
-                <h4 className="text-sm font-black text-zinc-900 border-b border-zinc-150 pb-2 flex items-center gap-2">
-                  <span>{confirmModal.title}</span>
-                </h4>
-                <p className="text-xs text-zinc-600 leading-relaxed font-bold">{confirmModal.message}</p>
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => setConfirmModal(null)}
-                    className="px-4 py-2 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-bold rounded-xl cursor-pointer transition-colors"
-                  >
-                    إلغاء ❌
-                  </button>
-                  <button
-                    type="button"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => {
-                      confirmModal.onConfirm();
-                    }}
-                    className="px-4 py-2 bg-brand-emerald hover:bg-brand-emerald-dark text-white text-xs font-bold rounded-xl cursor-pointer transition-colors shadow-sm"
-                  >
-                    تأكيد ✅
-                  </button>
-                </div>
-              </motion.div>
+                إلغاء ❌
+              </button>
+              <button
+                type="button"
+                onClick={confirmModal.onConfirm}
+                className="px-4 py-2 bg-brand-emerald hover:bg-brand-emerald-dark text-white text-xs font-bold rounded-lg cursor-pointer transition-colors shadow-sm"
+              >
+                تأكيد ✅
+              </button>
             </div>
-          )}
-        </AnimatePresence>,
-        document.body
+          </div>
+        </div>
       )}
-    </ElasticContainer>
+    </div>
   );
 };

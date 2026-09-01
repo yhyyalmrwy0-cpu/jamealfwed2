@@ -8,7 +8,6 @@ import {
 import { Benefit, CATEGORIES } from '../types';
 import { PremiumPromoModal } from './PremiumPromoModal';
 import { ClipboardDrawer } from './ClipboardDrawer';
-import { ElasticContainer } from './ElasticContainer';
 import { getApiUrl } from '../utils/api';
 
 const compressImage = (
@@ -735,7 +734,7 @@ export const BenefitForm: React.FC<BenefitFormProps> = ({
   };
 
   return (
-    <ElasticContainer className="bg-white rounded-2xl border border-brand-cream/60 p-6 custom-shadow-gold">
+    <div className="bg-white rounded-2xl border border-brand-cream/60 p-6 custom-shadow-gold">
       <div className="flex items-center justify-between border-b border-brand-cream/40 pb-4 mb-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-brand-emerald-dark flex items-center justify-center">
@@ -1362,6 +1361,6 @@ export const BenefitForm: React.FC<BenefitFormProps> = ({
         onSelectText={handleInsertClipboardText}
         showToast={showToast}
       />
-    </ElasticContainer>
+    </div>
   );
 };

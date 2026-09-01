@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Heart, Eye, Share2, Edit, Trash, Copy, Check, ChevronDown, ChevronUp, BookOpen, Calendar, Tag, Sparkles, Wifi } from 'lucide-react';
 import { Benefit } from '../types';
@@ -392,14 +391,11 @@ export const BenefitCard: React.FC<BenefitCardProps> = ({
 
                     {/* Edit Button */}
                     <button
-                      type="button"
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onTouchStart={(e) => e.stopPropagation()}
                       onClick={(e) => {
                         e.stopPropagation();
                         onEdit(benefit);
                       }}
-                      className="px-3 py-1.5 rounded-lg hover:bg-brand-cream/30 text-brand-emerald hover:text-brand-emerald-dark font-sans flex items-center gap-1 transition-all text-xs border border-brand-cream/60 cursor-pointer active:scale-95"
+                      className="px-3 py-1.5 rounded-lg hover:bg-brand-cream/30 text-brand-emerald hover:text-brand-emerald-dark font-sans flex items-center gap-1 transition-all text-xs border border-brand-cream/60"
                       title="تعديل الفائدة"
                     >
                       <Edit className="w-3.5 h-3.5 text-brand-gold" />
@@ -408,14 +404,8 @@ export const BenefitCard: React.FC<BenefitCardProps> = ({
 
                     {/* Delete Button */}
                     <button
-                      type="button"
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onTouchStart={(e) => e.stopPropagation()}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setShowDeleteModal(true);
-                      }}
-                      className="px-3 py-1.5 rounded-lg hover:bg-red-50 text-red-600 font-sans flex items-center gap-1 transition-all text-xs border border-red-100 cursor-pointer active:scale-95"
+                      onClick={handleDelete}
+                      className="px-3 py-1.5 rounded-lg hover:bg-red-50 text-red-600 font-sans flex items-center gap-1 transition-all text-xs border border-red-100"
                       title="حذف الفائدة"
                     >
                       <Trash className="w-3.5 h-3.5" />
@@ -435,66 +425,37 @@ export const BenefitCard: React.FC<BenefitCardProps> = ({
       </motion.div>
 
       {/* Delete Confirmation Popup */}
-      {typeof document !== 'undefined' && createPortal(
-        <AnimatePresence>
-          {showDeleteModal && (
-            <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 font-sans text-right" style={{ direction: 'rtl' }}>
-              {/* Backdrop with blur */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowDeleteModal(false);
-                }}
-                className="fixed inset-0 bg-black/65 backdrop-blur-md cursor-pointer"
-              />
-              {/* Centered Modal Card */}
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0, y: 0 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
-                exit={{ scale: 0.9, opacity: 0, y: 0 }}
-                transition={{ type: "spring", duration: 0.35, bounce: 0.1 }}
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={(e) => e.stopPropagation()}
-                className="relative bg-white rounded-3xl max-w-sm w-full p-6 text-right font-sans border border-brand-cream/60 shadow-2xl z-10"
-              >
-                <h4 className="text-base font-bold text-zinc-800 mb-2 font-sans">تأكيد حذف الفائدة العلمية</h4>
-                <p className="text-xs text-zinc-500 leading-relaxed mb-6 font-sans">
-                  هل أنت متأكد من رغبتك في حذف الفائدة بعنوان: "{benefit.title}"؟ سيتم حذف هذه المسألة نهائياً ولا يمكن استرجاعها.
-                </p>
-                <div className="flex gap-2 justify-end">
-                  <button
-                    type="button"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setShowDeleteModal(false);
-                    }}
-                    className="px-4 py-2 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 rounded-xl transition-all cursor-pointer"
-                  >
-                    إلغاء التراجع
-                  </button>
-                  <button
-                    type="button"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      confirmDelete();
-                    }}
-                    className="px-4 py-2 text-xs font-bold bg-red-600 text-white rounded-xl hover:bg-red-700 transition-all cursor-pointer shadow-sm"
-                  >
-                    نعم، احذف الفائدة
-                  </button>
-                </div>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
+      <AnimatePresence>
+        {showDeleteModal && (
+          <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-white rounded-2xl max-w-sm w-full p-6 text-right font-sans border border-brand-cream/60 custom-shadow"
+            >
+              <h4 className="text-base font-bold text-zinc-800 mb-2">تأكيد حذف الفائدة العلمية</h4>
+              <p className="text-xs text-zinc-500 leading-relaxed mb-6">
+                هل أنت متأكد من رغبتك في حذف الفائدة بعنوان: "{benefit.title}"؟ سيتم حذف هذه المسألة نهائياً ولا يمكن استرجاعها.
+              </p>
+              <div className="flex gap-2 justify-end">
+                <button
+                  onClick={() => setShowDeleteModal(false)}
+                  className="px-4 py-2 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 rounded-xl transition-all"
+                >
+                  إلغاء التراجع
+                </button>
+                <button
+                  onClick={confirmDelete}
+                  className="px-4 py-2 text-xs font-bold bg-red-600 text-white rounded-xl hover:bg-red-700 transition-all"
+                >
+                  نعم، احذف الفائدة
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </>
   );
 };

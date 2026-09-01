@@ -17,7 +17,6 @@ import {
   Eye
 } from 'lucide-react';
 import type { ClipboardItem } from '../types';
-import { ElasticContainer } from './ElasticContainer';
 import { 
   getSavedClipboardItems, 
   saveClipboardItems, 
@@ -301,7 +300,7 @@ export const ClipboardDrawer: React.FC<ClipboardDrawerProps> = ({
             </div>
 
             {/* List of Copied Texts */}
-            <ElasticContainer className="flex-1 overflow-y-auto p-3.5 space-y-3 custom-scroll">
+            <div className="flex-1 overflow-y-auto p-3.5 space-y-3 custom-scroll">
               {filteredItems.length === 0 ? (
                 <div className="py-12 px-4 text-center">
                   <div className="w-12 h-12 rounded-2xl bg-brand-cream/60 flex items-center justify-center mx-auto mb-3 text-brand-emerald">
@@ -400,7 +399,7 @@ export const ClipboardDrawer: React.FC<ClipboardDrawerProps> = ({
                   </motion.div>
                 ))
               )}
-            </ElasticContainer>
+            </div>
 
             {/* Footer */}
             {items.length > 0 && (

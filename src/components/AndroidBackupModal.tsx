@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Download, Share2, Copy, Check, X, FileText, Smartphone, AlertCircle, RefreshCw, Upload } from 'lucide-react';
 import { exportBackupFile } from '../utils/nativeExport';
@@ -110,24 +109,13 @@ export const AndroidBackupModal: React.FC<AndroidBackupModalProps> = ({
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-4 font-sans text-right">
-          {/* Backdrop with blur */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/65 backdrop-blur-md cursor-pointer"
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 0 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="bg-white rounded-3xl shadow-2xl border border-zinc-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] relative z-10"
-          >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 10 }}
+        className="bg-white rounded-2xl shadow-2xl border border-zinc-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]"
+      >
         {/* Header */}
         <div className="bg-gradient-to-r from-brand-emerald-dark to-brand-emerald p-4 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -291,9 +279,6 @@ export const AndroidBackupModal: React.FC<AndroidBackupModalProps> = ({
           </button>
         </div>
       </motion.div>
-    </div>,
-    document.body
-    )}
-  </AnimatePresence>
+    </div>
   );
 };
