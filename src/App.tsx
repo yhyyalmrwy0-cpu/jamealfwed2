@@ -388,6 +388,10 @@ export default function App() {
     const defaultSettings: AppSettings = {
       notificationInterval: '24h',
       theme: 'scholarly',
+      colorMode: 'light',
+      fontScale: 'md',
+      readingFont: 'default',
+      compactCards: false,
       programmerName: 'طالب العلم',
       programmerEmail: 'abuosid773@gmail.com',
       autoBackupInterval: 'off',
@@ -783,6 +787,61 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('abuosid_settings', JSON.stringify(settings));
   }, [settings]);
+
+  // Apply Appearance & Theme settings to document root
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const theme = settings.theme || 'scholarly';
+    const colorMode = settings.colorMode || 'light';
+    const fontScale = settings.fontScale || 'md';
+    const readingFont = settings.readingFont || 'default';
+    const compactCards = Boolean(settings.compactCards);
+
+    root.setAttribute('data-theme', theme);
+    root.setAttribute('data-font-scale', fontScale);
+    root.setAttribute('data-reading-font', readingFont);
+    root.classList.toggle('compact-cards', compactCards);
+
+    const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    const applyColorMode = () => {
+      const resolvedMode = colorMode === 'system'
+        ? (mediaQuery?.matches ? 'dark' : 'light')
+        : colorMode;
+
+      root.classList.toggle('dark', resolvedMode === 'dark');
+      root.classList.toggle('sepia-mode', resolvedMode === 'sepia');
+
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        if (resolvedMode === 'dark') {
+          themeMeta.setAttribute('content', '#121412');
+        } else if (resolvedMode === 'sepia') {
+          themeMeta.setAttribute('content', '#F4ECD8');
+        } else {
+          const lightColors: Record<string, string> = {
+            scholarly: '#FDFBF7',
+            warm_desert: '#FCF8F2',
+            dark_emerald: '#F5FAF7',
+            royal_blue: '#F6F9FC',
+            andalusian: '#FDF8F9',
+          };
+          themeMeta.setAttribute('content', lightColors[theme] || '#FDFBF7');
+        }
+      }
+    };
+
+    applyColorMode();
+
+    if (colorMode === 'system' && mediaQuery) {
+      const handleChange = () => applyColorMode();
+      if (mediaQuery.addEventListener) {
+        mediaQuery.addEventListener('change', handleChange);
+        return () => mediaQuery.removeEventListener('change', handleChange);
+      }
+    }
+  }, [settings.theme, settings.colorMode, settings.fontScale, settings.readingFont, settings.compactCards]);
 
   // ==========================================
   // P2P OFFLINE LOCAL SHARING LOGIC
@@ -1751,21 +1810,29 @@ export default function App() {
                 >
                   <div className="flex items-center gap-3">
                     <div className="p-2.5 bg-white/10 rounded-xl group-hover:scale-105 transition-transform">
-                      <FolderSync className="w-5 h-5 text-brand-gold-light" />
+                      {onlyFavorites ? (
+                        <Heart className="w-5 h-5 text-rose-300 fill-rose-300" />
+                      ) : (
+                        <FolderSync className="w-5 h-5 text-brand-gold-light" />
+                      )}
                     </div>
                     <div className="text-right">
                       <span className="text-[10px] block text-brand-cream/70 font-bold">القسم العلمي النشط الآن</span>
                       <span className="text-sm sm:text-base font-black block text-white mt-0.5 leading-tight">
-                        {selectedCategory === 'الكل' ? 'جميع الفوائد والفرائد' : selectedCategory}
+                        {onlyFavorites
+                          ? (selectedCategory === 'الكل' ? 'الفوائد المفضلة' : `${selectedCategory} (المفضلة)`)
+                          : (selectedCategory === 'الكل' ? 'جميع الفوائد والفرائد' : selectedCategory)}
                       </span>
                     </div>
                   </div>
                   
                   <div className="flex items-center gap-3">
                     <span className="text-[10px] font-black px-2.5 py-1 bg-white/10 rounded-full text-brand-cream border border-white/5 whitespace-nowrap">
-                      {selectedCategory === 'الكل' 
-                        ? `${benefits.length} فائدة` 
-                        : `${benefits.filter(b => b.category === selectedCategory).length} فائدة`
+                      {onlyFavorites
+                        ? `${benefits.filter(b => b.isFavorite && (selectedCategory === 'الكل' || b.category === selectedCategory)).length} فائدة`
+                        : selectedCategory === 'الكل'
+                          ? `${benefits.length} فائدة`
+                          : `${benefits.filter(b => b.category === selectedCategory).length} فائدة`
                       }
                     </span>
                     {/* Elegant Gold Triangle Indicator */}
@@ -1797,7 +1864,7 @@ export default function App() {
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.95, y: 15 }}
                       transition={{ type: "spring", duration: 0.4, bounce: 0.15 }}
-                      className="bg-[#FDFBF7] rounded-3xl border border-zinc-200 w-full max-w-4xl shadow-2xl relative overflow-hidden flex flex-col max-h-[85vh] z-10"
+                      className="bg-brand-beige rounded-3xl border border-zinc-200 w-full max-w-4xl shadow-2xl relative overflow-hidden flex flex-col max-h-[85vh] z-10"
                     >
                       {/* Premium Header */}
                       <div className="bg-gradient-to-r from-brand-emerald-dark to-brand-emerald px-6 py-4.5 flex items-center justify-between text-white border-b border-brand-gold/25">
@@ -1821,9 +1888,36 @@ export default function App() {
                         </button>
                       </div>
 
-                      {/* Quick Category Search Input */}
-                      <div className="px-6 pt-4 pb-2 border-b border-zinc-150 bg-white/70">
-                        <div className="relative flex items-center">
+                      {/* Quick Category Search Input & Favorites Toggle */}
+                      <div className="px-6 pt-4 pb-3 border-b border-zinc-150 bg-white/70 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextOnlyFavorites = !onlyFavorites;
+                            setOnlyFavorites(nextOnlyFavorites);
+                            if (nextOnlyFavorites) {
+                              setSelectedCategory('الكل');
+                            }
+                            setShowCategoriesPopup(false);
+                          }}
+                          className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-bold font-sans transition-all cursor-pointer shrink-0 shadow-2xs active:scale-[0.98] ${
+                            onlyFavorites
+                              ? 'bg-rose-50 border-rose-200 text-rose-700 ring-1 ring-rose-300/60'
+                              : 'bg-white border-zinc-200 text-zinc-700 hover:border-rose-200 hover:bg-rose-50/40'
+                          }`}
+                        >
+                          <Heart className={`w-4 h-4 ${onlyFavorites ? 'fill-rose-500 text-rose-500' : 'text-rose-500'}`} />
+                          <span>{onlyFavorites ? 'المفضلة (مفعّلة) ✓' : 'إظهار المفضلة'}</span>
+                          <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
+                            onlyFavorites
+                              ? 'bg-rose-100 text-rose-700'
+                              : 'bg-zinc-100 text-zinc-500'
+                          }`}>
+                            {benefits.filter(b => b.isFavorite).length}
+                          </span>
+                        </button>
+
+                        <div className="relative flex items-center flex-1">
                           <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none">
                             <Search className="w-4 h-4" />
                           </div>
@@ -1876,36 +1970,37 @@ export default function App() {
                               whileTap={{ scale: 0.98 }}
                               onClick={() => {
                                 setSelectedCategory('الكل');
+                                setOnlyFavorites(false);
                                 setShowCategoriesPopup(false);
                               }}
                               role="button"
                               tabIndex={0}
                               className={`relative p-4 rounded-2xl rounded-tr-none border text-right transition-all flex flex-col justify-between h-28 cursor-pointer select-none ${
-                                selectedCategory === 'الكل'
+                                selectedCategory === 'الكل' && !onlyFavorites
                                   ? 'bg-gradient-to-br from-brand-emerald-dark to-brand-emerald text-white border-transparent shadow-md ring-1 ring-brand-gold/25'
                                   : 'bg-white text-zinc-700 border-zinc-200 hover:border-brand-gold/30 hover:shadow-sm shadow-xs'
                               }`}
                             >
                               {/* Realistic Folder Tab */}
                               <div className={`absolute -top-3.5 right-0 h-3.5 w-16 rounded-t-lg transition-all ${
-                                selectedCategory === 'الكل'
+                                selectedCategory === 'الكل' && !onlyFavorites
                                   ? 'bg-brand-emerald-dark'
                                   : 'bg-white border-t border-x border-zinc-200'
                               }`} />
 
                               <div className={`absolute top-0 left-0 w-1.5 h-full rounded-l-2xl ${
-                                selectedCategory === 'الكل' ? 'bg-brand-gold' : 'bg-brand-emerald'
+                                selectedCategory === 'الكل' && !onlyFavorites ? 'bg-brand-gold' : 'bg-brand-emerald'
                               }`} />
 
                               <div className="flex justify-between items-start w-full pr-1 z-10">
                                 <div className={`p-2 rounded-xl ${
-                                  selectedCategory === 'الكل' ? 'bg-white/10 text-brand-gold-light' : 'bg-brand-cream/40 text-brand-emerald'
+                                  selectedCategory === 'الكل' && !onlyFavorites ? 'bg-white/10 text-brand-gold-light' : 'bg-brand-cream/40 text-brand-emerald'
                                 }`}>
                                   <Layers className="w-5 h-5" />
                                 </div>
                                 
                                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                  selectedCategory === 'الكل' ? 'bg-white/10 text-brand-gold-light' : 'bg-zinc-100 text-zinc-500'
+                                  selectedCategory === 'الكل' && !onlyFavorites ? 'bg-white/10 text-brand-gold-light' : 'bg-zinc-100 text-zinc-500'
                                 }`}>
                                   {benefits.length} فائدة
                                 </span>
@@ -1964,7 +2059,7 @@ export default function App() {
 
                             return catsToShow.map((cat, idx) => {
                               const count = benefits.filter(b => b.category === cat).length;
-                              const isActive = selectedCategory === cat;
+                              const isActive = selectedCategory === cat && !onlyFavorites;
                               const isCustom = !CATEGORIES.includes(cat as any);
                               return (
                                 <motion.div
@@ -1973,6 +2068,7 @@ export default function App() {
                                   whileTap={{ scale: 0.98 }}
                                   onClick={() => {
                                     setSelectedCategory(isActive ? 'الكل' : cat);
+                                    setOnlyFavorites(false);
                                     setShowCategoriesPopup(false);
                                   }}
                                   role="button"
@@ -2091,7 +2187,7 @@ export default function App() {
                   }
                   setIsSearchFocused(false);
                 }}
-                className="sticky top-0 z-30 w-full bg-[#FDFBF7]/80 backdrop-blur-md pt-2 pb-2 px-1 border-b border-brand-emerald/15 shadow-sm transition-all"
+                className="sticky top-0 z-30 w-full bg-brand-beige/80 backdrop-blur-md pt-2 pb-2 px-1 border-b border-brand-emerald/15 shadow-sm transition-all"
               >
                 <div className="relative w-full">
                   <input
@@ -2388,6 +2484,7 @@ export default function App() {
                 onShowWelcome={() => setShowWelcome(true)}
                 activeView="print"
                 onInstallApp={handleInstallClick}
+                categoriesList={categories}
                 isP2PReceiveActive={isP2PReceiveActive}
                 onToggleP2PReceive={setIsP2PReceiveActive}
                 myPeerId={myPeerId}
@@ -2721,7 +2818,7 @@ export default function App() {
                 setConvertingQueryId(null);
                 setActiveTab('add');
               }}
-              className="w-14 h-14 bg-gradient-to-br from-brand-emerald-dark via-brand-emerald to-emerald-800 hover:from-brand-emerald hover:to-emerald-700 text-white rounded-full shadow-2xl border-2 border-brand-gold/60 cursor-pointer flex items-center justify-center transition-all active:scale-95 group ring-4 ring-brand-emerald/10"
+              className="w-14 h-14 bg-gradient-to-br from-brand-emerald-dark to-brand-emerald text-white rounded-full shadow-2xl border-2 border-brand-gold/60 cursor-pointer flex items-center justify-center transition-all active:scale-95 group ring-4 ring-brand-emerald/10"
               title="تدوين فائدة جديدة"
               aria-label="تدوين فائدة جديدة"
             >
@@ -2739,7 +2836,7 @@ export default function App() {
               initial={{ scale: 0.9, opacity: 0, y: 15 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 15 }}
-              className="bg-[#FDFBF7] rounded-3xl max-w-md w-full p-6 text-right font-sans border border-brand-cream/60 custom-shadow-gold relative overflow-hidden"
+              className="bg-brand-beige rounded-3xl max-w-md w-full p-6 text-right font-sans border border-brand-cream/60 custom-shadow-gold relative overflow-hidden"
             >
               {/* Header decorative background */}
               <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-brand-emerald-dark to-brand-emerald" />

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { AlertTriangle, CheckCircle2, Trash, Edit, Plus, Save, X, BookOpen, Calendar, HelpCircle, CheckSquare, Square, Mic, MicOff, Sparkles, Infinity as InfinityIcon } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Trash, Edit, Plus, Save, X, BookOpen, Calendar, HelpCircle, CheckSquare, Square, Mic, MicOff, Sparkles, RotateCcw } from 'lucide-react';
 import { ScientificQuery } from '../types';
 import { formatToHijriAndGregorian } from '../utils';
 
@@ -34,6 +34,9 @@ export const QueryManager: React.FC<QueryManagerProps> = ({
 
   // Delete Confirm Modal State
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  // Reopen Query Confirm Modal State
+  const [reopenTargetQuery, setReopenTargetQuery] = useState<ScientificQuery | null>(null);
 
   // Filter state
   const [filter, setFilter] = useState<'all' | 'unresolved' | 'resolved'>('all');
@@ -266,28 +269,27 @@ export const QueryManager: React.FC<QueryManagerProps> = ({
           </p>
         </div>
         
-        {!isAdding && (
-          <button
-            onClick={openAddForm}
-            className="px-5 py-2.5 rounded-xl bg-brand-emerald hover:bg-brand-emerald-light text-white font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm shrink-0 cursor-pointer"
-          >
-            <Plus className="w-4 h-4 text-brand-gold-light" />
-            <span>إضافة استشكال علمي جديد</span>
-          </button>
-        )}
+        <button
+          onClick={openAddForm}
+          className="px-5 py-2.5 rounded-xl bg-brand-emerald hover:bg-brand-emerald-light text-white font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm shrink-0 cursor-pointer"
+        >
+          <Plus className="w-4 h-4 text-brand-gold-light" />
+          <span>إضافة استشكال علمي جديد</span>
+        </button>
       </div>
 
-      {/* Query Add/Edit Form Form */}
+      {/* Query Add/Edit Popup Modal */}
       <AnimatePresence>
         {isAdding && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden"
-          >
-            <form onSubmit={handleSubmit} className="bg-white p-6 rounded-2xl border border-brand-cream/60 custom-shadow space-y-4">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-3 mb-2">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: 15 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 15 }}
+              className="bg-white rounded-2xl border border-brand-cream/60 shadow-2xl max-w-2xl w-full flex flex-col max-h-[90vh] my-auto overflow-hidden text-right font-sans"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-100 bg-brand-cream/10 shrink-0">
                 <h3 className="text-base font-bold text-brand-emerald-dark font-sans flex items-center gap-2">
                   <HelpCircle className="w-5 h-5 text-brand-gold" />
                   {editingQuery ? 'تعديل الاستشكال وتحقيقه' : 'تسجيل استشكال علمي جديد'}
@@ -295,165 +297,164 @@ export const QueryManager: React.FC<QueryManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsAdding(false)}
-                  className="p-1 text-zinc-400 hover:text-zinc-600 rounded-lg hover:bg-zinc-100 transition-all"
+                  className="p-1.5 text-zinc-400 hover:text-zinc-600 rounded-xl hover:bg-zinc-100 transition-all cursor-pointer"
+                  title="إغلاق"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Title input */}
-              <div className="space-y-1.5">
-                <label className="text-sm font-bold text-zinc-700">عنوان الاستشكال العلمي *</label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="مثال: تعارض ظاهر حديث الآحاد مع عموم القرآن في مسألة..."
-                    className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-brand-emerald focus:border-transparent transition-all font-sans text-sm text-zinc-800 bg-zinc-50/50"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => startVoiceInput('title')}
-                    className={`absolute left-3 top-2.5 p-1 rounded-lg transition-all cursor-pointer ${
-                      listeningField === 'title' 
-                        ? 'text-red-600 bg-red-50 animate-pulse ring-2 ring-red-200' 
-                        : 'text-zinc-400 hover:text-brand-emerald hover:bg-zinc-100'
-                    }`}
-                    title="إدخال صوتي باللغة العربية"
-                  >
-                    {listeningField === 'title' ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Content input */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-sm font-bold text-zinc-700">نص الاستشكال واللبس بالتفصيل *</label>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                    <InfinityIcon className="w-3 h-3 text-emerald-600" />
-                    <span>سعة مفتوحة لا محدودة</span>
-                  </span>
-                </div>
-                <div className="relative">
-                  <textarea
-                    value={content}
-                    onChange={(e) => setContent(e.target.value)}
-                    placeholder="وضح المسألة والوجه الذي وقع فيه الإشكال بدقة وعناية... (بدون أي حد أقصى للحجم)"
-                    rows={5}
-                    className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-brand-emerald focus:border-transparent transition-all benefit-text text-sm text-zinc-800 bg-zinc-50/50 leading-relaxed resize-y"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => startVoiceInput('content')}
-                    className={`absolute left-3 top-3 p-1 rounded-lg transition-all cursor-pointer ${
-                      listeningField === 'content' 
-                        ? 'text-red-600 bg-red-50 animate-pulse ring-2 ring-red-200' 
-                        : 'text-zinc-400 hover:text-brand-emerald hover:bg-zinc-100'
-                    }`}
-                    title="إدخال صوتي باللغة العربية"
-                  >
-                    {listeningField === 'content' ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                  </button>
-                </div>
-                <div className="flex items-center justify-between text-[11px] font-sans text-zinc-500 px-1 pt-0.5">
-                  <span>الكلمات: {(content.trim() ? content.trim().split(/\s+/).length : 0).toLocaleString('ar-SA')} • الحروف: {content.length.toLocaleString('ar-SA')}</span>
-                  <span className="text-emerald-700 font-bold">♾️ استيعاب غير محدود</span>
-                </div>
-              </div>
-
-              {/* Grid: Source & Date */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-sm font-bold text-zinc-700 flex items-center gap-1.5">
-                    <BookOpen className="w-4 h-4 text-brand-gold" />
-                    المصدر أو الموضع المسبب للإشكال
-                  </label>
-                  <input
-                    type="text"
-                    value={source}
-                    onChange={(e) => setSource(e.target.value)}
-                    placeholder="مثال: تفسير القرطبي ج٥ ص١٢"
-                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-brand-emerald focus:border-transparent transition-all font-sans text-sm text-zinc-800 bg-zinc-50/50"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-sm font-bold text-zinc-700 flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-brand-gold" />
-                    التاريخ
-                  </label>
-                  <input
-                    type="date"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-brand-emerald focus:border-transparent transition-all font-sans text-sm text-zinc-700 bg-zinc-50/50"
-                  />
-                </div>
-              </div>
-
-              {/* Resolved Switcher */}
-              <div className="bg-brand-cream/10 border border-brand-cream/40 p-4 rounded-xl flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5 text-right">
-                    <span className="text-sm font-bold text-brand-emerald-dark block">هل تم مراجعة وحل الاستشكال؟</span>
-                    <span className="text-xs text-zinc-500 block">قم بالتفعيل إذا توصلت إلى مخرج وحل علمي للإشكال</span>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={isResolved}
-                      onChange={(e) => setIsResolved(e.target.checked)}
-                      className="sr-only peer"
-                    />
-                    <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-                  </label>
-                </div>
-
-                {/* Optional resolution textbox */}
-                <AnimatePresence>
-                  {isResolved && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="space-y-1.5 pt-2 border-t border-brand-cream/30 overflow-hidden"
-                    >
-                      <label className="text-xs font-bold text-emerald-800 block">
-                        التحقيق العلمي وحل الإشكال (النتيجة والمخرج) *
-                      </label>
-                      <textarea
-                        value={resolution}
-                        onChange={(e) => setResolution(e.target.value)}
-                        placeholder="اكتب هنا التحقيق وجواب أهل العلم والنتيجة التي انشرح صدرك لها وحلت الإشكال..."
-                        rows={3}
-                        className="w-full px-3 py-2 rounded-xl border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all benefit-text text-sm text-zinc-800 bg-emerald-50/20 leading-relaxed"
+              {/* Modal Form Body */}
+              <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
+                <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1">
+                  {/* Title input */}
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-bold text-zinc-700">عنوان الاستشكال العلمي *</label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="مثال: تعارض ظاهر حديث الآحاد مع عموم القرآن في مسألة..."
+                        className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-brand-emerald focus:border-transparent transition-all font-sans text-sm text-zinc-800 bg-zinc-50/50"
                       />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                      <button
+                        type="button"
+                        onClick={() => startVoiceInput('title')}
+                        className={`absolute left-3 top-2.5 p-1 rounded-lg transition-all cursor-pointer ${
+                          listeningField === 'title' 
+                            ? 'text-red-600 bg-red-50 animate-pulse ring-2 ring-red-200' 
+                            : 'text-zinc-400 hover:text-brand-emerald hover:bg-zinc-100'
+                        }`}
+                        title="إدخال صوتي باللغة العربية"
+                      >
+                        {listeningField === 'title' ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
 
-              {/* Action Buttons */}
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-zinc-100">
-                <button
-                  type="button"
-                  onClick={() => setIsAdding(false)}
-                  className="px-4 py-2 text-xs font-semibold text-zinc-500 hover:bg-zinc-100 rounded-xl transition-all"
-                >
-                  إلغاء
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 text-xs font-bold bg-brand-emerald hover:bg-brand-emerald-light text-white rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Save className="w-4 h-4 text-brand-gold-light" />
-                  <span>حفظ الاستشكال</span>
-                </button>
-              </div>
-            </form>
-          </motion.div>
+                  {/* Content input */}
+                  <div className="space-y-1.5">
+                    <label className="block text-sm font-bold text-zinc-700">نص الاستشكال واللبس بالتفصيل *</label>
+                    <div className="relative">
+                      <textarea
+                        value={content}
+                        onChange={(e) => setContent(e.target.value)}
+                        placeholder="وضح المسألة والوجه الذي وقع فيه الإشكال بدقة وعناية..."
+                        rows={5}
+                        className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-brand-emerald focus:border-transparent transition-all benefit-text text-sm text-zinc-800 bg-zinc-50/50 leading-relaxed resize-y"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => startVoiceInput('content')}
+                        className={`absolute left-3 top-3 p-1 rounded-lg transition-all cursor-pointer ${
+                          listeningField === 'content' 
+                            ? 'text-red-600 bg-red-50 animate-pulse ring-2 ring-red-200' 
+                            : 'text-zinc-400 hover:text-brand-emerald hover:bg-zinc-100'
+                        }`}
+                        title="إدخال صوتي باللغة العربية"
+                      >
+                        {listeningField === 'content' ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    <div className="text-[11px] font-sans text-zinc-500 px-1 pt-0.5">
+                      <span>الكلمات: {(content.trim() ? content.trim().split(/\s+/).length : 0).toLocaleString('ar-SA')} • الحروف: {content.length.toLocaleString('ar-SA')}</span>
+                    </div>
+                  </div>
+
+                  {/* Grid: Source & Date */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-bold text-zinc-700 flex items-center gap-1.5">
+                        <BookOpen className="w-4 h-4 text-brand-gold" />
+                        المصدر أو الموضع المسبب للإشكال
+                      </label>
+                      <input
+                        type="text"
+                        value={source}
+                        onChange={(e) => setSource(e.target.value)}
+                        placeholder="مثال: تفسير القرطبي ج٥ ص١٢"
+                        className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-brand-emerald focus:border-transparent transition-all font-sans text-sm text-zinc-800 bg-zinc-50/50"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-bold text-zinc-700 flex items-center gap-1.5">
+                        <Calendar className="w-4 h-4 text-brand-gold" />
+                        التاريخ
+                      </label>
+                      <input
+                        type="date"
+                        value={date}
+                        onChange={(e) => setDate(e.target.value)}
+                        className="w-full px-4 py-2.5 rounded-xl border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-brand-emerald focus:border-transparent transition-all font-sans text-sm text-zinc-700 bg-zinc-50/50"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Resolved Switcher */}
+                  <div className="bg-brand-cream/10 border border-brand-cream/40 p-4 rounded-xl flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5 text-right">
+                        <span className="text-sm font-bold text-brand-emerald-dark block">هل تم مراجعة وحل الاستشكال؟</span>
+                        <span className="text-xs text-zinc-500 block">قم بالتفعيل إذا توصلت إلى مخرج وحل علمي للإشكال</span>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={isResolved}
+                          onChange={(e) => setIsResolved(e.target.checked)}
+                          className="sr-only peer"
+                        />
+                        <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                      </label>
+                    </div>
+
+                    {/* Optional resolution textbox */}
+                    <AnimatePresence>
+                      {isResolved && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="space-y-1.5 pt-2 border-t border-brand-cream/30 overflow-hidden"
+                        >
+                          <label className="text-xs font-bold text-emerald-800 block">
+                            التحقيق العلمي وحل الإشكال (النتيجة والمخرج) *
+                          </label>
+                          <textarea
+                            value={resolution}
+                            onChange={(e) => setResolution(e.target.value)}
+                            placeholder="اكتب هنا التحقيق وجواب أهل العلم والنتيجة التي انشرح صدرك لها وحلت الإشكال..."
+                            rows={3}
+                            className="w-full px-3 py-2 rounded-xl border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all benefit-text text-sm text-zinc-800 bg-emerald-50/20 leading-relaxed"
+                          />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+
+                {/* Modal Footer */}
+                <div className="flex items-center justify-end gap-2.5 px-6 py-3.5 border-t border-zinc-100 bg-zinc-50/70 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsAdding(false)}
+                    className="px-4 py-2 text-xs font-semibold text-zinc-600 hover:bg-zinc-200/60 rounded-xl transition-all cursor-pointer"
+                  >
+                    إلغاء
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 text-xs font-bold bg-brand-emerald hover:bg-brand-emerald-light text-white rounded-xl transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+                  >
+                    <Save className="w-4 h-4 text-brand-gold-light" />
+                    <span>حفظ الاستشكال</span>
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
 
@@ -541,15 +542,15 @@ export const QueryManager: React.FC<QueryManagerProps> = ({
                     onClick={() => {
                       if (!q.isResolved) {
                         setSolvingQueryId(q.id);
-                        setInlineResolution('');
+                        setInlineResolution(q.resolution || '');
                       } else {
-                        toggleResolveStatus(q);
+                        setReopenTargetQuery(q);
                       }
                     }}
                     className={`p-1.5 rounded-lg hover:bg-zinc-100 transition-all cursor-pointer ${
                       q.isResolved ? 'text-emerald-600' : 'text-zinc-400 hover:text-emerald-600'
                     }`}
-                    title={q.isResolved ? 'إعادة فتح الاستشكال' : 'كتابة تحقيق علمي لحل الاستشكال'}
+                    title={q.isResolved ? 'إعادة فتح الاستشكال العلمي' : 'كتابة تحقيق علمي لحل الاستشكال'}
                   >
                     {q.isResolved ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
                   </button>
@@ -716,6 +717,78 @@ export const QueryManager: React.FC<QueryManagerProps> = ({
                   className="px-4 py-2 text-xs font-bold bg-red-600 text-white rounded-xl hover:bg-red-700 transition-all"
                 >
                   نعم، احذف الاستشكال
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Reopen / Return to Unresolved Confirmation Dialog */}
+      <AnimatePresence>
+        {reopenTargetQuery !== null && (
+          <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 10 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 10 }}
+              className="bg-white rounded-2xl max-w-md w-full p-6 text-right font-sans border border-brand-cream/60 shadow-xl"
+            >
+              <div className="flex items-center gap-3 mb-3 text-amber-600">
+                <div className="w-10 h-10 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
+                  <RotateCcw className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-base font-bold text-zinc-900">
+                    تنبيه: إعادة الاستشكال العلمي
+                  </h4>
+                  <span className="text-xs text-zinc-500 font-sans">
+                    إرجاع الحالة إلى «قيد البحث والمراجعة»
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-sm text-zinc-700 leading-relaxed mb-3">
+                هل ترغب في إعادة فتح هذا الاستشكال: <strong className="text-brand-emerald-dark">«{reopenTargetQuery.title}»</strong> وإرجاعه إلى قائمة المسائل غير المحلولة؟
+              </p>
+
+              {reopenTargetQuery.resolution && (
+                <div className="p-3 bg-amber-50/60 border border-amber-200 rounded-xl text-xs text-amber-900 leading-relaxed mb-5">
+                  <p className="font-bold mb-1 flex items-center gap-1">
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                    تنبيه بشأن التحقيق العلمي المسجل مسبقاً:
+                  </p>
+                  <p className="text-zinc-700 line-clamp-3 benefit-text">
+                    "{reopenTargetQuery.resolution}"
+                  </p>
+                  <p className="text-[11px] text-amber-800 mt-1.5 font-medium">
+                    سيتم إرجاع الاستشكال كمسألة قيد البحث مع الاحتفاظ بنص التحقيق حتى لا يضيع عليك إن رغبت في اعتماده لاحقاً.
+                  </p>
+                </div>
+              )}
+
+              <div className="flex gap-2.5 justify-end pt-3 border-t border-zinc-100">
+                <button
+                  type="button"
+                  onClick={() => setReopenTargetQuery(null)}
+                  className="px-4 py-2 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 rounded-xl transition-all cursor-pointer"
+                >
+                  إلغاء وإبقاء الاستشكال محلولاً
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUpdateQuery({
+                      ...reopenTargetQuery,
+                      isResolved: false,
+                    });
+                    showToast('تمت إعادة الاستشكال العلمي إلى (قيد البحث والمراجعة).', 'info');
+                    setReopenTargetQuery(null);
+                  }}
+                  className="px-4 py-2 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-xl transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>نعم، أعد فتح الاستشكال</span>
                 </button>
               </div>
             </motion.div>

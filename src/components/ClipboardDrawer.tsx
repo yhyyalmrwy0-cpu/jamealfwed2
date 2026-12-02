@@ -188,7 +188,7 @@ export const ClipboardDrawer: React.FC<ClipboardDrawerProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-            className="relative w-full max-w-md bg-[#FDFBF7] h-full shadow-2xl z-10 flex flex-col border-r border-zinc-200 text-right font-sans select-none overflow-hidden"
+            className="relative w-full max-w-md bg-brand-beige h-full shadow-2xl z-10 flex flex-col border-r border-zinc-200 text-right font-sans select-none overflow-hidden"
           >
             {/* Header */}
             <div className="p-4 sm:p-5 bg-gradient-to-r from-brand-emerald-dark to-brand-emerald text-white flex items-center justify-between shrink-0 shadow-md">

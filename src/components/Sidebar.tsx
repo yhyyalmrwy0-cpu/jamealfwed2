@@ -135,7 +135,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       subtitle: 'تصفح وقيد جميع الفوائد والفرائد',
       icon: BookOpen,
       badge: totalBenefits > 0 ? `${totalBenefits}` : undefined,
-      color: 'text-emerald-700 bg-emerald-50 border-emerald-200/80',
+      color: 'text-brand-emerald-dark bg-brand-cream border-brand-emerald/25',
       activeColor: 'bg-brand-emerald-dark text-white border-brand-emerald-dark',
     },
     {
@@ -222,13 +222,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={{ left: 0, right: 0.7 }}
               onDragEnd={handleDragEnd}
-              className="fixed top-0 bottom-0 right-0 z-50 w-[68vw] max-w-[295px] bg-gradient-to-b from-[#FDFBF7] via-white to-[#F5F2ED] shadow-2xl flex flex-col justify-between border-l border-brand-gold/30 rounded-l-3xl overflow-hidden touch-pan-y"
+              className="fixed top-0 bottom-0 right-0 z-50 w-[68vw] max-w-[295px] bg-white shadow-2xl flex flex-col justify-between border-l border-brand-gold/30 rounded-l-3xl overflow-hidden touch-pan-y"
             >
               {/* Visual Drag Handle Pill Bar (Indicates swipability) */}
               <div className="absolute top-1/2 left-1.5 -translate-y-1/2 w-1 h-12 bg-zinc-300/60 rounded-full z-10 pointer-events-none" />
 
               {/* Header section with App Title - NO X CLOSE BUTTON */}
-              <div className="bg-gradient-to-l from-brand-emerald-dark via-brand-emerald to-emerald-900 px-4 py-5 text-white border-b border-brand-gold/25 relative shrink-0">
+              <div className="bg-gradient-to-l from-brand-emerald-dark to-brand-emerald px-4 py-5 text-white border-b border-brand-gold/25 relative shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-white/10 rounded-2xl border border-white/15 shadow-inner shrink-0">
                     <AppLogo className="w-8 h-8 shrink-0" />
@@ -260,7 +260,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         onExportBackup();
                       }
                     }}
-                    className="flex-1 py-2 px-2 bg-[#4e5b3e] hover:bg-[#434e35] text-white rounded-2xl font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer border border-[#3f4a32]"
+                    className="flex-1 py-2 px-2 bg-brand-emerald hover:bg-brand-emerald-dark text-white rounded-2xl font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer border border-brand-emerald-dark/40"
                   >
                     <Download className="w-3.5 h-3.5 text-brand-gold-light" />
                     <span>تصدير النسخة</span>
@@ -273,9 +273,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => {
                       fileInputRef.current?.click();
                     }}
-                    className="flex-1 py-2 px-2 bg-white hover:bg-zinc-50 text-[#4e5b3e] border border-zinc-300 rounded-2xl font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                    className="flex-1 py-2 px-2 bg-white hover:bg-zinc-50 text-brand-emerald-dark border border-zinc-300 rounded-2xl font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                   >
-                    <Upload className="w-3.5 h-3.5 text-[#4e5b3e]" />
+                    <Upload className="w-3.5 h-3.5 text-brand-emerald-dark" />
                     <span>رفع واستعادة</span>
                   </motion.button>
 
@@ -361,7 +361,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 })}
 
                 {/* Quick Info / App Badge Card */}
-                <div className="mt-4 p-3 rounded-xl bg-gradient-to-r from-emerald-900/5 to-brand-emerald/10 border border-brand-emerald/20 space-y-1">
+                <div className="mt-4 p-3 rounded-xl bg-gradient-to-r from-brand-emerald-dark/5 to-brand-emerald/10 border border-brand-emerald/20 space-y-1">
                   <div className="flex items-center gap-1.5 text-brand-emerald-dark font-black text-xs">
                     <ShieldCheck className="w-3.5 h-3.5 text-brand-gold shrink-0" />
                     <span>عمل محلي وبدون إنترنت</span>

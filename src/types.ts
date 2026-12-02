@@ -33,9 +33,16 @@ export interface ScientificQuery {
   createdAt: number;
 }
 
+export type AppThemeType = 'scholarly' | 'warm_desert' | 'dark_emerald' | 'royal_blue' | 'andalusian';
+export type ColorModeType = 'light' | 'dark' | 'sepia' | 'system';
+
 export interface AppSettings {
   notificationInterval: '5m' | '30m' | '1h' | '6h' | '12h' | '24h' | 'off';
-  theme: 'scholarly' | 'warm_desert' | 'dark_emerald';
+  theme: AppThemeType;
+  colorMode?: ColorModeType;
+  fontScale?: 'sm' | 'md' | 'lg' | 'xl';
+  readingFont?: 'default' | 'amiri' | 'cairo' | 'traditional';
+  compactCards?: boolean;
   programmerName: string;
   programmerEmail: string;
   autoBackupInterval?: 'on_change' | 'daily' | 'on_exit' | 'off';

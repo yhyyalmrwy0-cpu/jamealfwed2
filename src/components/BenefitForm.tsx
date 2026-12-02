@@ -102,6 +102,63 @@ interface BenefitFormProps {
   autoOpenOcrTimestamp?: number | null;
 }
 
+const NEW_BENEFIT_DRAFT_KEY = 'abuosid_new_benefit_draft_v1';
+
+interface NewBenefitDraft {
+  title: string;
+  content: string;
+  source: string;
+  category: string;
+  date: string;
+  fontSize: 'sm' | 'base' | 'lg' | 'xl' | '2xl';
+  fontFamily: 'amiri' | 'cairo' | 'traditional' | 'system';
+  textColor: string;
+  isBold: boolean;
+  updatedAt: number;
+}
+
+const getTodayDateString = () => {
+  const today = new Date();
+  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+};
+
+const stripHtmlText = (html: string) =>
+  html.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+
+const hasMeaningfulDraftData = (draft: { title?: string; content?: string; source?: string }) =>
+  Boolean(draft.title?.trim() || stripHtmlText(draft.content || '') || draft.source?.trim());
+
+const loadNewBenefitDraft = (): NewBenefitDraft | null => {
+  try {
+    const raw = localStorage.getItem(NEW_BENEFIT_DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<NewBenefitDraft>;
+    if (!parsed || !hasMeaningfulDraftData(parsed)) return null;
+    return {
+      title: typeof parsed.title === 'string' ? parsed.title : '',
+      content: typeof parsed.content === 'string' ? parsed.content : '',
+      source: typeof parsed.source === 'string' ? parsed.source : '',
+      category: typeof parsed.category === 'string' && parsed.category ? parsed.category : 'العقيدة',
+      date: typeof parsed.date === 'string' && parsed.date ? parsed.date : getTodayDateString(),
+      fontSize: parsed.fontSize || 'base',
+      fontFamily: parsed.fontFamily || 'amiri',
+      textColor: typeof parsed.textColor === 'string' && parsed.textColor ? parsed.textColor : '#18181b',
+      isBold: Boolean(parsed.isBold),
+      updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : Date.now(),
+    };
+  } catch {
+    return null;
+  }
+};
+
+const clearNewBenefitDraftStorage = () => {
+  try {
+    localStorage.removeItem(NEW_BENEFIT_DRAFT_KEY);
+  } catch (e) {
+    console.error(e);
+  }
+};
+
 export const BenefitForm: React.FC<BenefitFormProps> = ({
   onSave,
   initialBenefit,
@@ -112,18 +169,22 @@ export const BenefitForm: React.FC<BenefitFormProps> = ({
   onAddCustomCategory,
   autoOpenOcrTimestamp,
 }) => {
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
-  const [source, setSource] = useState('');
-  const [category, setCategory] = useState<string>('العقيدة');
-  const [date, setDate] = useState('');
+  const initialDraftRef = useRef<NewBenefitDraft | null>(
+    !initialBenefit && !prefilledData ? loadNewBenefitDraft() : null
+  );
+  const [title, setTitle] = useState(() => initialDraftRef.current?.title || '');
+  const [content, setContent] = useState(() => initialDraftRef.current?.content || '');
+  const [source, setSource] = useState(() => initialDraftRef.current?.source || '');
+  const [category, setCategory] = useState<string>(() => initialDraftRef.current?.category || 'العقيدة');
+  const [date, setDate] = useState(() => initialDraftRef.current?.date || getTodayDateString());
   const [saveAndContinue, setSaveAndContinue] = useState(false);
+  const [draftRestoredBanner, setDraftRestoredBanner] = useState<boolean>(() => Boolean(initialDraftRef.current));
 
   // Font & Typography Styling States (for default/whole text)
-  const [fontSize, setFontSize] = useState<'sm' | 'base' | 'lg' | 'xl' | '2xl'>('base');
-  const [fontFamily, setFontFamily] = useState<'amiri' | 'cairo' | 'traditional' | 'system'>('amiri');
-  const [textColor, setTextColor] = useState<string>('#18181b');
-  const [isBold, setIsBold] = useState<boolean>(false);
+  const [fontSize, setFontSize] = useState<'sm' | 'base' | 'lg' | 'xl' | '2xl'>(() => initialDraftRef.current?.fontSize || 'base');
+  const [fontFamily, setFontFamily] = useState<'amiri' | 'cairo' | 'traditional' | 'system'>(() => initialDraftRef.current?.fontFamily || 'amiri');
+  const [textColor, setTextColor] = useState<string>(() => initialDraftRef.current?.textColor || '#18181b');
+  const [isBold, setIsBold] = useState<boolean>(() => initialDraftRef.current?.isBold || false);
   const [highlightColor, setHighlightColor] = useState<string>('#fef08a');
   const [showHighlightPalette, setShowHighlightPalette] = useState<boolean>(false);
 
@@ -591,6 +652,7 @@ export const BenefitForm: React.FC<BenefitFormProps> = ({
       if (initialBenefit.fontFamily) setFontFamily(initialBenefit.fontFamily);
       if (initialBenefit.textColor) setTextColor(initialBenefit.textColor);
       if (initialBenefit.isBold !== undefined) setIsBold(initialBenefit.isBold);
+      setDraftRestoredBanner(false);
     } else if (prefilledData) {
       setTitle(prefilledData.title);
       setContent(prefilledData.content);
@@ -601,13 +663,57 @@ export const BenefitForm: React.FC<BenefitFormProps> = ({
       if (prefilledData.fontFamily) setFontFamily(prefilledData.fontFamily);
       if (prefilledData.textColor) setTextColor(prefilledData.textColor);
       if (prefilledData.isBold !== undefined) setIsBold(prefilledData.isBold);
-    } else {
-      // Default to today's date
-      const today = new Date();
-      const formattedDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-      setDate(formattedDate);
+      setDraftRestoredBanner(false);
+    } else if (!date) {
+      setDate(getTodayDateString());
     }
   }, [initialBenefit, prefilledData]);
+
+  // Auto-save draft for new benefit entry so unsaved text is never lost
+  useEffect(() => {
+    if (initialBenefit || prefilledData) return;
+
+    if (hasMeaningfulDraftData({ title, content, source })) {
+      try {
+        const draftPayload: NewBenefitDraft = {
+          title,
+          content,
+          source,
+          category,
+          date: date || getTodayDateString(),
+          fontSize,
+          fontFamily,
+          textColor,
+          isBold,
+          updatedAt: Date.now(),
+        };
+        localStorage.setItem(NEW_BENEFIT_DRAFT_KEY, JSON.stringify(draftPayload));
+      } catch (e) {
+        console.error(e);
+      }
+    } else {
+      clearNewBenefitDraftStorage();
+      setDraftRestoredBanner(false);
+    }
+  }, [title, content, source, category, date, fontSize, fontFamily, textColor, isBold, initialBenefit, prefilledData]);
+
+  const handleClearDraft = () => {
+    clearNewBenefitDraftStorage();
+    setTitle('');
+    setContent('');
+    setSource('');
+    setCategory('العقيدة');
+    setDate(getTodayDateString());
+    setFontSize('base');
+    setFontFamily('amiri');
+    setTextColor('#18181b');
+    setIsBold(false);
+    setDraftRestoredBanner(false);
+    if (editorRef.current) {
+      editorRef.current.innerHTML = '';
+    }
+    showToast('تم مسح المسودة وإفراغ الحقول.', 'info');
+  };
 
   // Set up Speech Recognition with Continuous Recording
   useEffect(() => {
@@ -720,6 +826,12 @@ export const BenefitForm: React.FC<BenefitFormProps> = ({
       isBold,
     });
 
+    // Clear saved draft once benefit is saved
+    if (!initialBenefit) {
+      clearNewBenefitDraftStorage();
+      setDraftRestoredBanner(false);
+    }
+
     // Reset if "Save and Continue" is active, otherwise rely on parent redirection
     if (saveAndContinue && !initialBenefit) {
       setTitle('');
@@ -732,6 +844,8 @@ export const BenefitForm: React.FC<BenefitFormProps> = ({
       if (onCancel) onCancel();
     }
   };
+
+  const hasActiveDraft = !initialBenefit && !prefilledData && hasMeaningfulDraftData({ title, content, source });
 
   return (
     <div className="bg-white rounded-2xl border border-brand-cream/60 p-6 custom-shadow-gold">
@@ -759,6 +873,26 @@ export const BenefitForm: React.FC<BenefitFormProps> = ({
           </button>
         )}
       </div>
+
+      {hasActiveDraft && (
+        <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200/80 flex items-center justify-between gap-2 text-xs font-sans">
+          <div className="flex items-center gap-2 text-emerald-800 font-bold">
+            <CheckCheck className="w-4 h-4 shrink-0" />
+            <span>
+              {draftRestoredBanner
+                ? 'تم استرجاع المسودة المحفوظة تلقائياً من آخر كتابة لك'
+                : 'يتم حفظ النص تلقائياً كمسودة حتى تضغط على حفظ الفائدة'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleClearDraft}
+            className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-zinc-200 text-zinc-600 hover:text-red-600 hover:border-red-200 transition-colors cursor-pointer shrink-0"
+          >
+            مسح المسودة
+          </button>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-5 font-sans text-right">
         {/* Title Field with Voice Input */}

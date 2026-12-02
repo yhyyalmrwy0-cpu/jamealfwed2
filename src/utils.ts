@@ -400,10 +400,15 @@ export function exportBenefitsToPDF(
     <head>
       <meta charset="UTF-8">
       <title>${bookTitle || 'جامع الفوائد'} - سجل فوائد ${authorName}</title>
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
       <style>
+        @font-face { font-family: 'Amiri'; font-style: normal; font-weight: 400; src: url('${window.location.origin}/fonts/amiri-normal-400-arabic.woff2') format('woff2'), url('${window.location.origin}/fonts/amiri-regular.ttf') format('truetype'); }
+        @font-face { font-family: 'Amiri'; font-style: normal; font-weight: 700; src: url('${window.location.origin}/fonts/amiri-normal-700-arabic.woff2') format('woff2'), url('${window.location.origin}/fonts/amiri-bold.ttf') format('truetype'); }
+        @font-face { font-family: 'Amiri'; font-style: italic; font-weight: 400; src: url('${window.location.origin}/fonts/amiri-italic-400-arabic.woff2') format('woff2'); }
+        @font-face { font-family: 'Amiri'; font-style: italic; font-weight: 700; src: url('${window.location.origin}/fonts/amiri-italic-700-arabic.woff2') format('woff2'); }
+        @font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 400; src: url('${window.location.origin}/fonts/tajawal-normal-400-arabic.woff2') format('woff2'); }
+        @font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 500; src: url('${window.location.origin}/fonts/tajawal-normal-500-arabic.woff2') format('woff2'); }
+        @font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 700; src: url('${window.location.origin}/fonts/tajawal-normal-700-arabic.woff2') format('woff2'); }
+        @font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 900; src: url('${window.location.origin}/fonts/tajawal-normal-900-arabic.woff2') format('woff2'); }
         /* General Printing Configurations with Page Numbering */
         @page {
           size: A4 portrait;

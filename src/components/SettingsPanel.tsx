@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Download, Upload, Cloud, RefreshCw, Bell, User, Mail, ShieldCheck, ExternalLink, HelpCircle, Check, AlertTriangle, Play, Smartphone, Copy, Key, Lock, Unlock, Trash2, FolderPlus, FolderSync, X, Wifi, Bluetooth, Radio, Activity, CheckCircle, XCircle, ChevronDown, Eye, Tag, MessageCircle, FileText } from 'lucide-react';
-import { AppSettings, Benefit, ScientificQuery, CATEGORIES } from '../types';
-import { exportBenefitsToPDF, exportBenefitsToWord, formatToHijriAndGregorian, createBackupDataString, restoreControlPanelData, saveBackupHistorySafely, exportBackupFile } from '../utils';
+import { Download, Upload, Cloud, RefreshCw, Bell, User, Mail, ShieldCheck, ExternalLink, HelpCircle, Check, AlertTriangle, Play, Smartphone, Copy, Key, Lock, Unlock, Trash2, Folder, FolderPlus, FolderSync, X, Wifi, Bluetooth, Radio, Activity, CheckCircle, XCircle, ChevronDown, Eye, Tag, MessageCircle, FileText, Palette, Sun, Moon, Monitor, BookOpen, Type, RotateCcw, Search, Sparkles } from 'lucide-react';
+import { AppSettings, AppThemeType, ColorModeType, Benefit, ScientificQuery, CATEGORIES } from '../types';
+import { exportBenefitsToPDF, exportBenefitsToWord, formatToHijriAndGregorian, createBackupDataString, restoreControlPanelData, saveBackupHistorySafely, exportBackupFile, normalizeArabicText } from '../utils';
 import { AndroidBackupModal } from './AndroidBackupModal';
 import { 
   listGoogleDriveBackups, 
@@ -205,9 +205,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
   const [includeCover, setIncludeCover] = useState(true);
   const [pdfCategorySelect, setPdfCategorySelect] = useState<string>('all');
+  const [isExportCatOpen, setIsExportCatOpen] = useState(false);
+  const [exportCatSearch, setExportCatSearch] = useState('');
 
   // Foldable Accordion Section States (Default folded/closed)
   const [isPwaBannerOpen, setIsPwaBannerOpen] = useState(false);
+  const [isAppearanceOpen, setIsAppearanceOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isBackupOpen, setIsBackupOpen] = useState(false);
   const [isWelcomeOpen, setIsWelcomeOpen] = useState(false);
@@ -1166,6 +1169,323 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         </div>
       )}
 
+      {/* 0. Appearance & Themes Section (Foldable - المظهر والسمات) */}
+      {activeView !== 'print' && (
+        <div className="bg-white rounded-2xl border border-zinc-200 custom-shadow overflow-hidden transition-all">
+          <button
+            type="button"
+            onClick={() => setIsAppearanceOpen(!isAppearanceOpen)}
+            className="w-full p-4 sm:p-5 flex items-center justify-between text-right cursor-pointer focus:outline-none select-none hover:bg-zinc-50/80 transition-colors"
+          >
+            <h3 className="text-base font-bold text-brand-emerald-dark flex items-center gap-2">
+              <Palette className="w-5 h-5 text-brand-gold" />
+              المظهر والسمات
+            </h3>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-zinc-400 font-bold hidden sm:inline">
+                {isAppearanceOpen ? 'مطوي' : 'انقر للفتح'}
+              </span>
+              <ChevronDown className={`w-5 h-5 text-zinc-400 transition-transform duration-300 ${isAppearanceOpen ? 'rotate-180' : ''}`} />
+            </div>
+          </button>
+
+          <AnimatePresence>
+            {isAppearanceOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="p-5 pt-0 border-t border-zinc-100 space-y-5 mt-2"
+              >
+                {/* 1. Color Mode (Light / Dark / Sepia / System) */}
+                <div className="space-y-2.5 pt-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-bold text-zinc-800">نمط الإضاءة والوضع الليلي</p>
+                      <p className="text-xs text-zinc-500 mt-0.5">
+                        اختر بين الوضع النهاري المشرق أو الوضع الليلي المريح للعين أو وضع القراءة التراثي الدافئ.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {([
+                      { id: 'light', label: 'الوضع النهاري', desc: 'إضاءة واضحة ومشرقة', icon: Sun },
+                      { id: 'dark', label: 'الوضع الليلي', desc: 'مريح للقراءة ليلاً', icon: Moon },
+                      { id: 'sepia', label: 'القراءة الدافئ', desc: 'لون الورق المعتق', icon: BookOpen },
+                      { id: 'system', label: 'تلقائي (النظام)', desc: 'يتبع إعدادات جهازك', icon: Monitor },
+                    ] as const).map((mode) => {
+                      const IconComp = mode.icon;
+                      const currentMode: ColorModeType = settings.colorMode || 'light';
+                      const isSelected = currentMode === mode.id;
+                      return (
+                        <button
+                          key={mode.id}
+                          type="button"
+                          onClick={() =>
+                            onUpdateSettings({
+                              ...settings,
+                              colorMode: mode.id,
+                            })
+                          }
+                          className={`p-3 rounded-xl border text-right transition-all cursor-pointer flex flex-col gap-1.5 relative ${
+                            isSelected
+                              ? 'bg-brand-emerald text-white border-brand-emerald shadow-sm'
+                              : 'bg-zinc-50/70 text-zinc-700 border-zinc-200 hover:bg-zinc-100'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <IconComp className={`w-4 h-4 ${isSelected ? 'text-brand-gold-light' : 'text-brand-gold'}`} />
+                            {isSelected && <Check className="w-3.5 h-3.5 text-white" />}
+                          </div>
+                          <span className="text-xs font-bold block">{mode.label}</span>
+                          <span className={`text-[10px] leading-tight block ${isSelected ? 'text-white/85' : 'text-zinc-500'}`}>
+                            {mode.desc}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 2. App Color Themes */}
+                <div className="space-y-2.5 pt-3 border-t border-zinc-100">
+                  <div>
+                    <p className="text-sm font-bold text-zinc-800">السمات اللونية للتطبيق</p>
+                    <p className="text-xs text-zinc-500 mt-0.5">
+                      اختر الطابع اللوني الذي يناسب ذوقك في تصفح الفوائد العلمية.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                    {([
+                      {
+                        id: 'scholarly',
+                        name: 'التراثي الزيتوني',
+                        desc: 'زيتوني تراثي متدرج إلى الفاتح',
+                        primary: '#5A5A40',
+                        lightPrimary: '#8A8A6A',
+                        secondary: '#8A8A6A',
+                        bg: '#FDFBF7',
+                      },
+                      {
+                        id: 'warm_desert',
+                        name: 'الصحراوي الدافئ',
+                        desc: 'تدرجات عسلية وترابية',
+                        primary: '#6F4025',
+                        lightPrimary: '#AC6E4A',
+                        secondary: '#B37E56',
+                        bg: '#FCF8F2',
+                      },
+                      {
+                        id: 'dark_emerald',
+                        name: 'الزمردي العميق',
+                        desc: 'أخضر علمي وذهبي',
+                        primary: '#114726',
+                        lightPrimary: '#28894E',
+                        secondary: '#A17C38',
+                        bg: '#F5FAF7',
+                      },
+                      {
+                        id: 'royal_blue',
+                        name: 'الياقوتي الملوكي',
+                        desc: 'أزرق داكن هادئ',
+                        primary: '#18304F',
+                        lightPrimary: '#3B6CA5',
+                        secondary: '#4A77AD',
+                        bg: '#F6F9FC',
+                      },
+                      {
+                        id: 'andalusian',
+                        name: 'العقيقي الأندلسي',
+                        desc: 'عنابي تراثي أصيل',
+                        primary: '#5E1828',
+                        lightPrimary: '#A13A52',
+                        secondary: '#A85266',
+                        bg: '#FDF8F9',
+                      },
+                    ] as const).map((themeItem) => {
+                      const currentTheme: AppThemeType = settings.theme || 'scholarly';
+                      const isSelected = currentTheme === themeItem.id;
+                      return (
+                        <button
+                          key={themeItem.id}
+                          type="button"
+                          onClick={() =>
+                            onUpdateSettings({
+                              ...settings,
+                              theme: themeItem.id,
+                            })
+                          }
+                          style={{
+                            backgroundImage: isSelected
+                              ? `linear-gradient(135deg, ${themeItem.primary}2E 0%, ${themeItem.lightPrimary}1A 55%, rgba(255,255,255,0.12) 100%)`
+                              : `linear-gradient(135deg, ${themeItem.primary}14 0%, ${themeItem.lightPrimary}08 100%)`,
+                          }}
+                          className={`p-3 rounded-xl border text-right transition-all cursor-pointer flex items-center justify-between gap-2.5 ${
+                            isSelected
+                              ? 'border-brand-emerald ring-1 ring-brand-emerald/35 shadow-sm'
+                              : 'border-zinc-200 hover:border-brand-gold/40'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex items-center -space-x-1.5 space-x-reverse shrink-0">
+                              <span
+                                className="w-6 h-6 rounded-full border border-white/70 shadow-xs"
+                                style={{
+                                  backgroundImage: `linear-gradient(125deg, rgba(255,255,255,0.28) 0%, transparent 48%), linear-gradient(135deg, ${themeItem.primary} 0%, ${themeItem.lightPrimary} 100%)`,
+                                }}
+                              />
+                              <span
+                                className="w-5 h-5 rounded-full border border-white/70 shadow-2xs"
+                                style={{
+                                  backgroundImage: `linear-gradient(125deg, rgba(255,255,255,0.22) 0%, transparent 50%), linear-gradient(135deg, ${themeItem.secondary} 0%, ${themeItem.bg} 140%)`,
+                                }}
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <span className="text-xs font-bold text-zinc-800 block truncate">
+                                {themeItem.name}
+                              </span>
+                              <span className="text-[10px] text-zinc-500 block truncate">
+                                {themeItem.desc}
+                              </span>
+                            </div>
+                          </div>
+
+                          {isSelected && (
+                            <span className="w-5 h-5 rounded-full bg-brand-emerald text-white flex items-center justify-center shrink-0">
+                              <Check className="w-3 h-3" />
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 3. Reading Font Size & Font Family */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-zinc-100">
+                  {/* Font Size */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-zinc-700 flex items-center gap-1.5">
+                      <Type className="w-3.5 h-3.5 text-brand-gold" />
+                      <span>حجم خط قراءة الفوائد:</span>
+                    </label>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {([
+                        { id: 'sm', label: 'صغير' },
+                        { id: 'md', label: 'متوسط' },
+                        { id: 'lg', label: 'كبير' },
+                        { id: 'xl', label: 'مكبر' },
+                      ] as const).map((sizeOpt) => {
+                        const isSelected = (settings.fontScale || 'md') === sizeOpt.id;
+                        return (
+                          <button
+                            key={sizeOpt.id}
+                            type="button"
+                            onClick={() =>
+                              onUpdateSettings({
+                                ...settings,
+                                fontScale: sizeOpt.id,
+                              })
+                            }
+                            className={`py-2 px-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                              isSelected
+                                ? 'bg-brand-emerald text-white border-brand-emerald shadow-xs'
+                                : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'
+                            }`}
+                          >
+                            {sizeOpt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Reading Font */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-zinc-700 flex items-center gap-1.5">
+                      <BookOpen className="w-3.5 h-3.5 text-brand-gold" />
+                      <span>نوع خط عرض النصوص:</span>
+                    </label>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {([
+                        { id: 'default', label: 'أميري (افتراضي)' },
+                        { id: 'cairo', label: 'القاهرة' },
+                        { id: 'traditional', label: 'تراثي' },
+                      ] as const).map((fontOpt) => {
+                        const isSelected = (settings.readingFont || 'default') === fontOpt.id;
+                        return (
+                          <button
+                            key={fontOpt.id}
+                            type="button"
+                            onClick={() =>
+                              onUpdateSettings({
+                                ...settings,
+                                readingFont: fontOpt.id,
+                              })
+                            }
+                            className={`py-2 px-2 rounded-lg text-[11px] font-bold border transition-all cursor-pointer truncate ${
+                              isSelected
+                                ? 'bg-brand-emerald text-white border-brand-emerald shadow-xs'
+                                : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'
+                            }`}
+                          >
+                            {fontOpt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* 4. Compact Cards Toggle & Reset */}
+                <div className="pt-3 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <label className="flex items-center justify-between sm:justify-start gap-3 p-3 rounded-xl bg-zinc-50/70 border border-zinc-200 cursor-pointer flex-1">
+                    <div>
+                      <span className="text-xs font-bold text-zinc-800 block">نمط البطاقات المدمج</span>
+                      <span className="text-[10px] text-zinc-500 block">
+                        تقليل المسافات وعرض سطر معاينة مختصر لتصفح عدد أكبر من الفوائد
+                      </span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(settings.compactCards)}
+                      onChange={(e) =>
+                        onUpdateSettings({
+                          ...settings,
+                          compactCards: e.target.checked,
+                        })
+                      }
+                      className="w-4 h-4 rounded border-zinc-300 text-brand-emerald focus:ring-brand-emerald shrink-0 cursor-pointer"
+                    />
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateSettings({
+                        ...settings,
+                        theme: 'scholarly',
+                        colorMode: 'light',
+                        fontScale: 'md',
+                        readingFont: 'default',
+                        compactCards: false,
+                      })
+                    }
+                    className="px-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-brand-gold" />
+                    <span>استعادة المظهر الافتراضي</span>
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
       {/* 1. Schedulers & Notifications (Foldable) */}
       {activeView !== 'print' && (
         <div className="bg-white rounded-2xl border border-zinc-200 custom-shadow overflow-hidden transition-all">
@@ -1532,55 +1852,229 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
 
               {/* Category Selection for Export */}
-              <div className="col-span-1 sm:col-span-2 space-y-2 p-3 bg-zinc-50/50 rounded-xl border border-zinc-200/50 text-right">
-                <label className="block text-xs font-bold text-zinc-700">تحديد نطاق التصدير:</label>
+              <div className="col-span-1 sm:col-span-2 space-y-2.5 p-3.5 bg-zinc-50/50 rounded-2xl border border-zinc-200/60 text-right">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold text-zinc-700 flex items-center gap-1.5">
+                    <Folder className="w-3.5 h-3.5 text-brand-emerald" />
+                    <span>تحديد نطاق التصدير:</span>
+                  </label>
+                  {pdfCategorySelect !== 'all' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPdfCategorySelect('all');
+                        setIsExportCatOpen(false);
+                      }}
+                      className="text-[11px] font-bold text-brand-emerald hover:underline cursor-pointer"
+                    >
+                      عرض جميع الأقسام ↺
+                    </button>
+                  )}
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Option 1: All categories */}
                   <button
                     type="button"
-                    onClick={() => setPdfCategorySelect('all')}
-                    className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-2 justify-center ${
+                    onClick={() => {
+                      setPdfCategorySelect('all');
+                      setIsExportCatOpen(false);
+                    }}
+                    className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-between gap-2 ${
                       pdfCategorySelect === 'all'
                         ? 'bg-brand-emerald text-white border-brand-emerald shadow-sm'
                         : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
                     }`}
                   >
-                    <span>📚 تصدير جميع الفوائد العلمية</span>
+                    <span className="flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 shrink-0" />
+                      <span>تصدير جميع الفوائد العلمية</span>
+                    </span>
+                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 ${
+                      pdfCategorySelect === 'all'
+                        ? 'bg-white/20 text-white'
+                        : 'bg-zinc-100 text-zinc-500'
+                    }`}>
+                      {benefits.length} فائدة
+                    </span>
                   </button>
 
-                  {/* Option 2: Specific category dropdown */}
-                  <div className="flex items-center gap-2">
-                    <select
-                      value={pdfCategorySelect === 'all' ? '' : pdfCategorySelect}
-                      onChange={(e) => {
-                        if (e.target.value) {
-                          setPdfCategorySelect(e.target.value);
-                        } else {
-                          setPdfCategorySelect('all');
-                        }
-                      }}
-                      className={`w-full text-xs p-2.5 rounded-xl border font-bold focus:outline-none focus:ring-1 focus:ring-brand-gold text-right ${
-                        pdfCategorySelect !== 'all'
-                          ? 'bg-brand-emerald text-white border-brand-emerald'
-                          : 'bg-white text-zinc-700 border-zinc-250'
-                      }`}
-                    >
-                      <option value="" className="text-zinc-700 font-bold bg-white">📁 اختر قسماً محدداً فقط لتصديره...</option>
-                      {Array.from(new Set(CATEGORIES)).map((cat, idx) => (
-                        <option key={`settings-cat-${cat}-${idx}`} value={cat} className="text-zinc-700 font-bold bg-white">
-                          قسم {cat} ({benefits.filter(b => b.category === cat).length} فائدة)
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  {/* Option 2: Specific category picker trigger */}
+                  <button
+                    type="button"
+                    onClick={() => setIsExportCatOpen(prev => !prev)}
+                    className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                      pdfCategorySelect !== 'all'
+                        ? 'bg-brand-emerald text-white border-brand-emerald shadow-sm'
+                        : isExportCatOpen
+                          ? 'bg-white text-brand-emerald-dark border-brand-emerald ring-2 ring-brand-emerald/15'
+                          : 'bg-white text-zinc-700 border-zinc-200 hover:border-brand-emerald/40 hover:bg-zinc-50'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <FolderSync className="w-4 h-4 shrink-0" />
+                      <span className="truncate">
+                        {pdfCategorySelect === 'all'
+                          ? 'اختر قسماً محدداً للتصدير...'
+                          : `قسم ${pdfCategorySelect}`}
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-1.5 shrink-0">
+                      {pdfCategorySelect !== 'all' && (
+                        <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-white/20 text-white">
+                          {benefits.filter(b => b.category === pdfCategorySelect).length} فائدة
+                        </span>
+                      )}
+                      <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isExportCatOpen ? 'rotate-180' : ''}`} />
+                    </span>
+                  </button>
                 </div>
+
+                {/* Styled Searchable Categories Dropdown Panel */}
+                <AnimatePresence>
+                  {isExportCatOpen && (() => {
+                    const allExportCategories = Array.from(
+                      new Set([
+                        ...categoriesList,
+                        ...benefits.map(b => b.category).filter(Boolean),
+                      ])
+                    );
+                    const normQuery = normalizeArabicText(exportCatSearch.trim());
+                    const matchedCats = normQuery
+                      ? allExportCategories.filter(cat => normalizeArabicText(cat).includes(normQuery))
+                      : allExportCategories;
+
+                    const customCats = matchedCats.filter(cat => !CATEGORIES.includes(cat as any));
+                    const defaultCats = matchedCats.filter(cat => CATEGORIES.includes(cat as any));
+
+                    const renderCategoryButton = (cat: string, isCustom: boolean) => {
+                      const count = benefits.filter(b => b.category === cat).length;
+                      const isSelected = pdfCategorySelect === cat;
+                      return (
+                        <button
+                          key={`export-cat-${cat}`}
+                          type="button"
+                          onClick={() => {
+                            setPdfCategorySelect(cat);
+                            setIsExportCatOpen(false);
+                          }}
+                          className={`w-full px-3 py-2.5 rounded-xl border text-right text-xs transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                            isSelected
+                              ? 'bg-brand-emerald text-white border-brand-emerald shadow-sm'
+                              : count > 0
+                                ? 'bg-white text-zinc-800 border-zinc-200 hover:border-brand-emerald/40 hover:bg-zinc-50'
+                                : 'bg-zinc-50/70 text-zinc-500 border-zinc-200 hover:bg-white hover:border-zinc-300'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            {isSelected ? (
+                              <Check className="w-3.5 h-3.5 text-white shrink-0" />
+                            ) : isCustom ? (
+                              <Sparkles className="w-3.5 h-3.5 text-brand-gold shrink-0" />
+                            ) : (
+                              <Folder className="w-3.5 h-3.5 text-brand-emerald shrink-0" />
+                            )}
+                            <span className="font-bold truncate">قسم {cat}</span>
+                            {isCustom && (
+                              <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md shrink-0 ${
+                                isSelected
+                                  ? 'bg-white/20 text-white'
+                                  : 'bg-brand-gold/15 text-brand-gold-dark'
+                              }`}>
+                                مضاف
+                              </span>
+                            )}
+                          </span>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                            isSelected
+                              ? 'bg-white/20 text-white'
+                              : count > 0
+                                ? 'bg-zinc-100 text-zinc-600'
+                                : 'bg-zinc-100 text-zinc-400'
+                          }`}>
+                            {count} {count === 1 ? 'فائدة' : 'فوائد'}
+                          </span>
+                        </button>
+                      );
+                    };
+
+                    return (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="bg-white rounded-2xl border border-zinc-200 shadow-lg p-3 space-y-3 mt-1">
+                          {/* Quick Search */}
+                          <div className="relative flex items-center">
+                            <Search className="w-3.5 h-3.5 text-zinc-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                              type="text"
+                              value={exportCatSearch}
+                              onChange={(e) => setExportCatSearch(e.target.value)}
+                              placeholder="ابحث عن اسم القسم..."
+                              className="w-full pr-9 pl-8 py-2 bg-zinc-50 border border-zinc-200 focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/15 rounded-xl text-xs font-sans text-zinc-800 placeholder:text-zinc-400 outline-none transition-all"
+                            />
+                            {exportCatSearch && (
+                              <button
+                                type="button"
+                                onClick={() => setExportCatSearch('')}
+                                className="absolute left-2.5 top-1/2 -translate-y-1/2 p-0.5 text-zinc-400 hover:text-zinc-600 rounded-full cursor-pointer"
+                                title="مسح البحث"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+
+                          {/* Categorized Scrollable List */}
+                          <div className="max-h-64 overflow-y-auto custom-scroll space-y-3 pl-0.5">
+                            {matchedCats.length === 0 ? (
+                              <div className="py-5 text-center text-xs text-zinc-400 font-bold">
+                                لا يوجد قسم مطابق لـ "{exportCatSearch}"
+                              </div>
+                            ) : (
+                              <>
+                                {customCats.length > 0 && (
+                                  <div className="space-y-1.5">
+                                    <div className="flex items-center gap-1.5 px-1 text-[11px] font-black text-brand-emerald-dark">
+                                      <Sparkles className="w-3.5 h-3.5 text-brand-gold" />
+                                      <span>الأقسام المضافة ({customCats.length})</span>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                      {customCats.map(cat => renderCategoryButton(cat, true))}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {defaultCats.length > 0 && (
+                                  <div className="space-y-1.5">
+                                    <div className="flex items-center gap-1.5 px-1 text-[11px] font-black text-zinc-500">
+                                      <FolderSync className="w-3.5 h-3.5 text-brand-emerald" />
+                                      <span>الأقسام العلمية ({defaultCats.length})</span>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                      {defaultCats.map(cat => renderCategoryButton(cat, false))}
+                                    </div>
+                                  </div>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </motion.div>
+                    );
+                  })()}
+                </AnimatePresence>
                 
                 {pdfCategorySelect === 'all' ? (
-                  <p className="text-[10px] text-zinc-500 leading-relaxed pt-1">
+                  <p className="text-[10px] text-zinc-500 leading-relaxed pt-0.5">
                     ✨ سيتم فرز وترتيب جميع الفوائد تلقائياً تحت اسم كل قسم بشكل مستقل وعريض، مع ترقيم متسلسل خاص يبدأ بـ (1) لكل قسم على حدة.
                   </p>
                 ) : (
-                  <p className="text-[10px] text-brand-emerald-dark font-bold leading-relaxed pt-1">
+                  <p className="text-[10px] text-brand-emerald-dark font-bold leading-relaxed pt-0.5">
                     🎯 سيتم تصدير وطباعة فوائد <strong>قسم {pdfCategorySelect}</strong> فقط، مرقمة من الفائدة الأولى وحتى الأخيرة في هذا القسم.
                   </p>
                 )}
@@ -1994,8 +2488,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             </div>
 
             {/* P2P Local Sharing/Reception Radar & Bluetooth */}
-            <div className="mt-4 p-4 rounded-2xl border border-brand-emerald/20 bg-[#F5F8F5] relative overflow-hidden">
-              <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-l from-brand-emerald to-emerald-700" />
+            <div className="mt-4 p-4 rounded-2xl border border-brand-emerald/20 bg-brand-cream/40 relative overflow-hidden">
+              <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-l from-brand-emerald-dark to-brand-emerald" />
               
               {/* header area */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">

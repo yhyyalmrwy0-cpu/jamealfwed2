@@ -1,15 +1,27 @@
-const CACHE_NAME = 'jami-alfawaid-v3';
+const CACHE_NAME = 'jami-alfawaid-v4';
 const PRECACHE_ASSETS = [
   "/",
   "/index.html",
   "/manifest.json",
   "/app_logo.svg",
-  "/fonts/cairo-regular-arabic.woff2",
-  "/fonts/cairo-regular-latin.woff2",
-  "/fonts/cairo-bold-arabic.woff2",
-  "/fonts/cairo-bold-latin.woff2",
-  "/fonts/amiri-regular.woff2",
-  "/fonts/amiri-bold.woff2"
+  "/fonts/amiri-normal-400-arabic.woff2",
+  "/fonts/amiri-normal-400-latin.woff2",
+  "/fonts/amiri-normal-700-arabic.woff2",
+  "/fonts/amiri-normal-700-latin.woff2",
+  "/fonts/amiri-italic-400-arabic.woff2",
+  "/fonts/amiri-italic-700-arabic.woff2",
+  "/fonts/cairo-normal-400-arabic.woff2",
+  "/fonts/cairo-normal-400-latin.woff2",
+  "/fonts/cairo-normal-500-arabic.woff2",
+  "/fonts/cairo-normal-600-arabic.woff2",
+  "/fonts/cairo-normal-700-arabic.woff2",
+  "/fonts/cairo-normal-700-latin.woff2",
+  "/fonts/cairo-normal-800-arabic.woff2",
+  "/fonts/cairo-normal-900-arabic.woff2",
+  "/fonts/tajawal-normal-400-arabic.woff2",
+  "/fonts/tajawal-normal-500-arabic.woff2",
+  "/fonts/tajawal-normal-700-arabic.woff2",
+  "/fonts/tajawal-normal-900-arabic.woff2"
 ];
 
 // Install Event - Pre-cache core files

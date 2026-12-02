@@ -341,7 +341,7 @@ export const Header: React.FC<HeaderProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.4 }}
-              className="bg-gradient-to-br from-brand-beige to-[#FBF9F3] border-r-4 border-brand-emerald border-y border-l border-brand-emerald/15 rounded-2xl p-6 custom-shadow-gold relative overflow-hidden cursor-pointer hover:border-brand-emerald/30 hover:shadow-lg transition-all duration-300 group"
+              className="bg-gradient-to-br from-brand-beige to-brand-cream/40 border-r-4 border-brand-emerald border-y border-l border-brand-emerald/15 rounded-2xl p-6 custom-shadow-gold relative overflow-hidden cursor-pointer hover:border-brand-emerald/30 hover:shadow-lg transition-all duration-300 group"
               onClick={() => {
                 onViewBenefit(randomBenefit);
                 handleHideDailyBenefit(true);
